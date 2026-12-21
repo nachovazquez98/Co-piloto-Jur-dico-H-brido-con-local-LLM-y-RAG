@@ -1,0 +1,307 @@
+{
+  "comando": "version-web",
+  "fecha": "2026-12-20T22:53:42",
+  "commit": "c93b0a5",
+  "sucio": false,
+  "semilla": 42,
+  "parametros": {
+    "particion": "desarrollo"
+  },
+  "corpus_fingerprint": "77466c884916dd0e",
+  "modelo_embeddings": "intfloat/multilingual-e5-base",
+  "modelo_llm": "llama3.1:8b",
+  "modelo_llm_digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+  "semilla_llm": 42,
+  "borrador": false,
+  "advertencias": [
+    "Distinto de lo congelado: codigo, configuracion, prompt sintesis.",
+    "Consultas validadas automáticamente (comprobaciones de la guía + jueces LLM): 42; descartadas: 63 (A004, A006, A012, A016, A022, A026, A029, A031, A035, A037...)."
+  ],
+  "configuracion": {
+    "AVISO_OTRA_MATERIA": true,
+    "BUSQUEDA_DENSA": "chroma",
+    "CACHE_RESULTADOS": false,
+    "CATALOGO_PATH": "data/catalogo/catalogo_tipos_stj.csv",
+    "CHROMA_DIR": "data/chroma",
+    "CHUNK_OVERLAP_CHARS": 200,
+    "CHUNK_SIZE_CHARS": 1500,
+    "COLLECTION_NAME": "sentencias_judiciales",
+    "CONCEPTOS_CACHE_PATH": "evaluacion/cache/conceptos.json",
+    "CONCISION_WEIGHT": 0.05,
+    "CONSULTAS_PATH": "evaluacion/consultas_penal.jsonl",
+    "CORPUS_DIR": "data/corpus",
+    "COSINE_WEIGHT": 0.2,
+    "DATA_DIR": "data",
+    "EMBEDDING_BATCH_SIZE": 64,
+    "EMBEDDING_MEDIA_PRECISION": false,
+    "EMBEDDING_MODEL_NAME": "intfloat/multilingual-e5-base",
+    "ENRIQUECER_FAMILIAS": true,
+    "EVAL_BOOTSTRAP": 1000,
+    "EVAL_DIR": "evaluacion",
+    "EVAL_SEED": 42,
+    "FAILURE_KEYWORDS": [
+      "lo siento",
+      "no puedo",
+      "plantilla general",
+      "sin hechos",
+      "hechos extraídos que no",
+      "hipotética",
+      "asistencia legal",
+      "no proporcionar",
+      "información específica ni contexto",
+      "no tengo información",
+      "no puedo analizar"
+    ],
+    "FAMILIAS_CSV": "evaluacion/familias_penal.csv",
+    "FICHAS_MODELO_RESPALDO": "qwen2.5:7b",
+    "FICHAS_PRECALCULADAS": true,
+    "FICHAS_PRECALCULADAS_PATH": "data/fichas/fichas-penal.parquet",
+    "FICHA_MODO": "json",
+    "INDICE_DIR": "data/indice",
+    "IRRELEVANT_TOKENS": [
+      "desmantelamiento",
+      "falsedad",
+      "informe",
+      "medica",
+      "medico",
+      "violacion"
+    ],
+    "IRRELEVANT_TOKENS_PENALTY_FACTOR": 0.7,
+    "JACCARD_WEIGHT": 0.4,
+    "JUECES_DIR": "evaluacion/jueces",
+    "JUEZ_EXACTITUD_MINIMA": 0.8,
+    "KEM_THRESHOLD_FOR_PENALTY": 0.6,
+    "KEM_WEIGHT": 0.0,
+    "MATERIAS_ACTIVAS": [
+      "penal"
+    ],
+    "MAX_CHUNKS_PENAL": 0,
+    "MAX_CHUNKS_PER_DOC": 12,
+    "MAX_SENTENCIAS_POR_TIPO": 30,
+    "MAX_TOKENS_FOR_PENALTY": 5,
+    "MAX_WORKERS_FASE_1": null,
+    "MODELOS_COMPARACION": [
+      "llama3.1:8b",
+      "qwen2.5:7b",
+      "gemma2:9b",
+      "mistral:7b"
+    ],
+    "MODELOS_JUECES": [
+      "gemma2:9b"
+    ],
+    "MUESTRA_CONSULTAS": 0.5,
+    "MUESTRA_SENTENCIAS": 0.3,
+    "NIVEL_CLASIFICACION": "familia",
+    "NUM_CATEGORIAS_FILTRO": 3,
+    "ORDEN_CANDIDATOS": "familia_acto",
+    "PDF_FIXED_END_PAGES": 15,
+    "PDF_FIXED_START_PAGES": 10,
+    "PDF_MAX_PAGES_FULL_READ": 0,
+    "PDF_OCR": "auto",
+    "PDF_OCR_DPI": 300,
+    "PDF_OCR_MIN_CARACTERES": 30,
+    "PDF_TARGET_TOTAL_PAGES_SAMPLE": 40,
+    "PROMPT_CONCEPTOS_VERSION": "v11",
+    "PROMPT_PENAL_VERSION": "v11",
+    "PROMPT_QC1_VERSION": "v11",
+    "PROMPT_SINTESIS_VERSION": "v11",
+    "QC1_ACTIVO": false,
+    "QC1_CONTEXTO": "ficha",
+    "QC1_MAX_CHARS": 2500,
+    "QC2_MODO": "determinista",
+    "RAG_NUM_CHUNKS_TO_FETCH": 300,
+    "RAG_NUM_DOCS_TO_FETCH": 30,
+    "RAG_NUM_RESULTS_DESIRED": 3,
+    "RAW_PDF_DIR": "data/raw/pdfs",
+    "RERANKER": null,
+    "RERANKER_DISPOSITIVO": "auto",
+    "RESULTADOS_DIR": "evaluacion/resultados",
+    "ROOT_DIR": ".",
+    "RRF_K": 60,
+    "SENAL_SIN_PRECEDENTES": "kem_max",
+    "TOP_N_CANDIDATES_FINAL": 10,
+    "TOP_N_CANDIDATES_INITIAL": 20,
+    "UMBRAL_SIN_PRECEDENTES": null,
+    "USAR_LISTA_TOKENS_PENALIZADOS": false,
+    "VERIFICAR_CITAS": true,
+    "VOTE_WEIGHT": 0.35,
+    "LLM": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "num_ctx": 8192,
+      "seed": 42
+    }
+  },
+  "n_consultas": 42,
+  "nivel_clasificacion": "familia",
+  "prompt_conceptos": "v11",
+  "materias_activas": [
+    "penal"
+  ],
+  "fuente_juicios": "referencia automática (mismo delito por la categoría del STJ; mismo problema procesal por mayoría de las reglas y el juez LLM)",
+  "congelado": "a15b83c852281010",
+  "tablas": {
+    "Precedentes que ve el usuario según la búsqueda densa y la precisión de los embeddings": {
+      "descripcion": "Referencia: referencia automática (mismo delito por la categoría del STJ; mismo problema procesal por mayoría de las reglas y el juez LLM). Lista de la app con el orden por facetas (sin QC_1, como la app), todo en CPU. Los no juzgados cuentan 0.",
+      "columnas": [
+        "variante",
+        "consultas",
+        "P@3",
+        "nDCG@3",
+        "nDCG@5",
+        "cobertura de juicios @3"
+      ],
+      "diagnostico": false,
+      "filas": [
+        {
+          "variante": "local (ChromaDB, precisión completa)",
+          "consultas": 39,
+          "P@3": 0.359,
+          "nDCG@3": 0.394,
+          "nDCG@5": 0.408,
+          "cobertura de juicios @3": 0.966
+        },
+        {
+          "variante": "ChromaDB, media precisión",
+          "consultas": 39,
+          "P@3": 0.368,
+          "nDCG@3": 0.405,
+          "nDCG@5": 0.408,
+          "cobertura de juicios @3": 0.957
+        },
+        {
+          "variante": "NumPy, precisión completa",
+          "consultas": 39,
+          "P@3": 0.385,
+          "nDCG@3": 0.413,
+          "nDCG@5": 0.406,
+          "cobertura de juicios @3": 0.957
+        },
+        {
+          "variante": "web (NumPy, media precisión)",
+          "consultas": 39,
+          "P@3": 0.376,
+          "nDCG@3": 0.405,
+          "nDCG@5": 0.4,
+          "cobertura de juicios @3": 0.949
+        }
+      ]
+    },
+    "Comparaciones pareadas con la local": {
+      "descripcion": "Mismas consultas; IC 95 % por bootstrap pareado.",
+      "columnas": [
+        "variante",
+        "métrica",
+        "consultas",
+        "diferencia (variante − local)",
+        "significativa"
+      ],
+      "diagnostico": false,
+      "filas": [
+        {
+          "variante": "ChromaDB, media precisión",
+          "métrica": "P@3",
+          "consultas": 39,
+          "diferencia (variante − local)": "+0.009 [+0.000, +0.026]",
+          "significativa": "no"
+        },
+        {
+          "variante": "ChromaDB, media precisión",
+          "métrica": "nDCG@3",
+          "consultas": 39,
+          "diferencia (variante − local)": "+0.011 [-0.006, +0.038]",
+          "significativa": "no"
+        },
+        {
+          "variante": "ChromaDB, media precisión",
+          "métrica": "nDCG@5",
+          "consultas": 39,
+          "diferencia (variante − local)": "-0.000 [-0.006, +0.005]",
+          "significativa": "no"
+        },
+        {
+          "variante": "NumPy, precisión completa",
+          "métrica": "P@3",
+          "consultas": 39,
+          "diferencia (variante − local)": "+0.026 [-0.026, +0.094]",
+          "significativa": "no"
+        },
+        {
+          "variante": "NumPy, precisión completa",
+          "métrica": "nDCG@3",
+          "consultas": 39,
+          "diferencia (variante − local)": "+0.018 [-0.029, +0.080]",
+          "significativa": "no"
+        },
+        {
+          "variante": "NumPy, precisión completa",
+          "métrica": "nDCG@5",
+          "consultas": 39,
+          "diferencia (variante − local)": "-0.002 [-0.055, +0.061]",
+          "significativa": "no"
+        },
+        {
+          "variante": "web (NumPy, media precisión)",
+          "métrica": "P@3",
+          "consultas": 39,
+          "diferencia (variante − local)": "+0.017 [-0.034, +0.077]",
+          "significativa": "no"
+        },
+        {
+          "variante": "web (NumPy, media precisión)",
+          "métrica": "nDCG@3",
+          "consultas": 39,
+          "diferencia (variante − local)": "+0.011 [-0.036, +0.072]",
+          "significativa": "no"
+        },
+        {
+          "variante": "web (NumPy, media precisión)",
+          "métrica": "nDCG@5",
+          "consultas": 39,
+          "diferencia (variante − local)": "-0.008 [-0.059, +0.054]",
+          "significativa": "no"
+        }
+      ]
+    },
+    "Coincidencia con la local": {
+      "descripcion": "Consultas en que la variante muestra los mismos 3 precedentes que la local o filtra por las mismas categorías; coseno entre el embedding de la consulta en precisión completa y en media precisión.",
+      "columnas": [
+        "variante",
+        "consultas",
+        "mismos 3 en el mismo orden",
+        "mismos 3",
+        "mismas categorías del filtro",
+        "coseno mínimo"
+      ],
+      "diagnostico": false,
+      "filas": [
+        {
+          "variante": "ChromaDB, media precisión",
+          "consultas": 39,
+          "mismos 3 en el mismo orden": 36,
+          "mismos 3": 37,
+          "mismas categorías del filtro": 37,
+          "coseno mínimo": 0.99975
+        },
+        {
+          "variante": "NumPy, precisión completa",
+          "consultas": 39,
+          "mismos 3 en el mismo orden": 26,
+          "mismos 3": 27,
+          "mismas categorías del filtro": 29,
+          "coseno mínimo": 0.99975
+        },
+        {
+          "variante": "web (NumPy, media precisión)",
+          "consultas": 39,
+          "mismos 3 en el mismo orden": 26,
+          "mismos 3": 27,
+          "mismas categorías del filtro": 29,
+          "coseno mínimo": 0.99975
+        }
+      ]
+    }
+  }
+}
