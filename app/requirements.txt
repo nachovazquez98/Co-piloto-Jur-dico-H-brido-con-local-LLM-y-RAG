@@ -1,9 +1,17 @@
-# Demostración en línea (Streamlit Community Cloud): solo muestra los ejemplos ya analizados y no carga modelos.
-# Versiones fijas: los resultados guardados (data/demo) se leen con las mismas versiones con que se escribieron.
+# Versión web (Streamlit Community Cloud: CPU, Python 3.12, 2.7 GB de RAM). Mismas versiones que el entorno local
+# probado; torch en su compilación para CPU (sin las bibliotecas de CUDA) y sin chromadb (búsqueda densa con NumPy).
+torch @ https://download.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl ; platform_machine == "x86_64"
+torch @ https://download.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp312-cp312-manylinux_2_28_aarch64.whl ; platform_machine == "aarch64"
+sentence-transformers==6.2.0
+transformers==5.22.1
+scikit-learn==1.9.1
+scipy==1.18.1
+spacy==3.8.18
+es_core_news_sm @ https://github.com/explosion/spacy-models/releases/download/es_core_news_sm-3.8.0/es_core_news_sm-3.8.0-py3-none-any.whl
 streamlit==1.66.1
-pandas==3.1.0
 numpy==2.5.4
+pandas==3.1.0
 pyarrow==26.0.0
-pypdf>=4.0
-requests>=2.31
-python-dotenv>=1.0
+pypdf==6.21.4
+requests==2.34.2
+python-dotenv==1.2.4

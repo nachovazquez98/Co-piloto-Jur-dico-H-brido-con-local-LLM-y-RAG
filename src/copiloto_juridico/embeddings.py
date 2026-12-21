@@ -25,15 +25,19 @@ def _uses_e5_prefixes(model_name: str) -> bool:
 
 
 def _cargar(model_name: str, device: str):
+    import torch
     from sentence_transformers import SentenceTransformer
 
     logger.info("Cargando modelo de embeddings %s en %s...", model_name, device)
+    # Versión web: se carga ya en float16. Cargarlo en float32 y convertirlo después elevaba el pico de memoria en
+    # ~330 MB en CPU, con embeddings idénticos.
+    kwargs = {"model_kwargs": {"dtype": torch.float16}} if config.EMBEDDING_MEDIA_PRECISION else {}
     # Primero desde la caché local: evita consultas al Hub (y sus reintentos) si no hay red.
     try:
-        model = SentenceTransformer(model_name, device=device, local_files_only=True)
+        model = SentenceTransformer(model_name, device=device, local_files_only=True, **kwargs)
     except OSError:
         logger.info("Modelo no encontrado en caché; descargándolo del Hub...")
-        model = SentenceTransformer(model_name, device=device)
+        model = SentenceTransformer(model_name, device=device, **kwargs)
     if device == "cuda" or config.EMBEDDING_MEDIA_PRECISION:
         model.half()
     return model

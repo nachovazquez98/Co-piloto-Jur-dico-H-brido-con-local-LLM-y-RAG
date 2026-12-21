@@ -115,3 +115,27 @@ def test_fichas_locales_aceptadas_solo_en_la_version_web(monkeypatch):
     aceptadas = versiones_aceptadas(web)
     assert version_ficha(local) in aceptadas
     assert version_ficha(dataclasses.replace(local, model="qwen2.5:7b")) in aceptadas
+
+
+def test_media_precision_carga_el_modelo_en_float16(monkeypatch):
+    import sys
+    import types
+
+    from copiloto_juridico import embeddings
+
+    torch = pytest.importorskip("torch")
+    recibidos = []
+
+    class Falso:
+        def __init__(self, nombre, **kw):
+            recibidos.append(kw)
+
+        def half(self):
+            return self
+
+    monkeypatch.setitem(sys.modules, "sentence_transformers", types.SimpleNamespace(SentenceTransformer=Falso))
+    monkeypatch.setattr(config, "EMBEDDING_MEDIA_PRECISION", True)
+    embeddings._cargar("modelo", "cpu")
+    monkeypatch.setattr(config, "EMBEDDING_MEDIA_PRECISION", False)
+    embeddings._cargar("modelo", "cpu")
+    assert recibidos[0]["model_kwargs"] == {"dtype": torch.float16} and "model_kwargs" not in recibidos[1]
