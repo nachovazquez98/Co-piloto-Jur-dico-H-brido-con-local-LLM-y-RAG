@@ -5,6 +5,8 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .env
+.env.*
+!.env.example
 
 # Datos generados localmente (se reconstruyen solos)
 data/chroma/
