@@ -1,17 +1,8 @@
-"""Componentes compartidos de la interfaz: recursos en caché, barra lateral del LLM y estilos."""
+"""Estilos compartidos de la interfaz (en la demostración en línea no se cargan la base ni los modelos)."""
 
 from __future__ import annotations
 
-import logging
-
 import streamlit as st
-
-from copiloto_juridico import config
-from copiloto_juridico.clasificador import ClasificadorHibrido, construir_clasificador
-from copiloto_juridico.llm import PROVIDER_DEFAULT_URLS, PROVIDERS, get_client
-from copiloto_juridico.vectorstore import SentenciasStore
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 CSS = """
 <style>
@@ -44,59 +35,3 @@ CSS = """
 
 def inject_css() -> None:
     st.markdown(CSS, unsafe_allow_html=True)
-
-
-@st.cache_resource(show_spinner="Preparando la base de sentencias (solo la primera vez tarda ~1 minuto)...")
-def get_store() -> SentenciasStore:
-    return SentenciasStore()
-
-
-@st.cache_resource(show_spinner="Cargando el clasificador...")
-def get_clasificador() -> ClasificadorHibrido:
-    store = get_store()
-    return construir_clasificador(store.corpus["tipo"].unique().tolist())
-
-
-@st.cache_data(ttl=30, show_spinner=False)
-def _listar_modelos(provider: str, base_url: str, api_key: str) -> list[str]:
-    s = config.LLMSettings(provider=provider, base_url=base_url, api_key=api_key)
-    return get_client(s).list_models()
-
-
-def sidebar_configuracion() -> tuple[config.LLMSettings, dict]:
-    """Barra lateral: solo el estado del modelo; todo lo demás en un desplegable "Configuración" cerrado."""
-    defaults = config.LLMSettings()
-    estado = st.sidebar.empty()
-    with st.sidebar.expander("Configuración", expanded=False):
-        opciones = {
-            "num_precedentes": st.slider("Precedentes a analizar", 1, 5, config.RAG_NUM_RESULTS_DESIRED),
-            "qc_relevancia": st.toggle("QC_1: verificar con el modelo que el documento sirva como precedente "
-                                       "(más lento; no cambió los precedentes mostrados en la evaluación)",
-                                       value=config.QC1_ACTIVO),
-            "qc_post_reporte": st.toggle("QC_2: verificar la ficha", value=True),
-        }
-        claves = list(PROVIDERS)
-        provider = st.selectbox("Proveedor del modelo", claves,
-                                index=claves.index(defaults.provider) if defaults.provider in claves else 0,
-                                format_func=lambda k: PROVIDERS[k][0], key="llm_provider")
-        default_url = defaults.base_url if provider == defaults.provider else PROVIDER_DEFAULT_URLS[provider]
-        base_url = st.text_input("URL del servidor", value=default_url, key=f"llm_url_{provider}")
-        api_key = ""
-        if provider != "ollama":
-            api_key = st.text_input("API key", value=defaults.api_key, type="password", key="llm_key")
-        modelos = _listar_modelos(provider, base_url, api_key)
-        default_model = defaults.model if provider == defaults.provider else ""
-        if modelos:
-            idx = modelos.index(default_model) if default_model in modelos else 0
-            model = st.selectbox("Modelo", modelos, index=idx, key=f"llm_model_{provider}")
-        else:
-            model = st.text_input("Modelo", value=default_model or "gpt-4o-mini", key=f"llm_model_txt_{provider}")
-        temperature = st.slider("Temperatura", 0.0, 1.0, float(defaults.temperature), 0.05)
-        num_ctx = st.select_slider("Ventana de contexto (tokens)", [4096, 8192, 12288, 16384, 32768],
-                                   value=defaults.num_ctx)
-        max_tokens = st.slider("Máx. tokens de respuesta", 256, 4096, int(defaults.max_tokens), 128)
-    settings = config.LLMSettings(provider=provider, model=model, base_url=base_url, api_key=api_key,
-                                  temperature=temperature, num_ctx=num_ctx, max_tokens=max_tokens)
-    ok, msg = get_client(settings).health() if model else (False, "Indica un modelo")
-    estado.markdown(f"✓ Modelo listo: `{model}`" if ok else f"✗ {msg}")
-    return settings, opciones

@@ -15,6 +15,19 @@ híbrida (embeddings + BM25), un LLM local y una interfaz web.**
 
 ---
 
+> **Rama `demo-streamlit`: demostración en línea.** Esta rama publica en Streamlit Community Cloud (gratuito) los 20
+> ejemplos de la app ya analizados con `llama3.1:8b` en un equipo local: muestra la síntesis, las fichas y los
+> detalles técnicos de cada uno, pero no permite escribir un caso propio ni carga modelos. La app completa, que se
+> instala en el propio equipo (también en Windows), está en la rama
+> [`main`](https://github.com/nachovazquez98/Co-piloto-Jur-dico-H-brido-con-local-LLM-y-RAG/tree/main).
+>
+> **Publicarla:** en [share.streamlit.io](https://share.streamlit.io), *Create app* → *Yup, I have an app*:
+> repositorio `nachovazquez98/Co-piloto-Jur-dico-H-brido-con-local-LLM-y-RAG`, rama `demo-streamlit`, archivo
+> `app/Copiloto.py`; en *Advanced settings*, Python 3.12. Las dependencias son las de `app/requirements.txt`.
+>
+> **Actualizarla:** en `main`, `python -m copiloto_juridico.cli demo --ejemplos`; después, en esta rama,
+> `python app/exportar_demo.py` copia los resultados a `data/demo/`.
+
 ## Objeto y alcance
 
 El portal del Supremo Tribunal de Justicia del Estado de Jalisco (STJ) localiza las sentencias por categoría del

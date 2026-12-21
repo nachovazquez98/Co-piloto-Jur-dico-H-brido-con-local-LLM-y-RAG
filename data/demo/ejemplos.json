@@ -1,0 +1,142 @@
+[
+ {
+  "etiqueta": "Penal · Robo calificado · Vinculación a proceso",
+  "perfil": "abogado",
+  "archivo": "01.pkl",
+  "fecha": "2026-12-20T22:04",
+  "segundos": 30.2
+ },
+ {
+  "etiqueta": "Penal · Robo equiparado · Sentencia de juicio oral",
+  "perfil": "abogado",
+  "archivo": "02.pkl",
+  "fecha": "2026-12-20T22:05",
+  "segundos": 17.5
+ },
+ {
+  "etiqueta": "Penal · Homicidio calificado · Prisión preventiva",
+  "perfil": "abogado",
+  "archivo": "03.pkl",
+  "fecha": "2026-12-20T22:05",
+  "segundos": 21.0
+ },
+ {
+  "etiqueta": "Penal · Homicidio calificado en grado de tentativa · Sentencia de juicio oral",
+  "perfil": "abogado",
+  "archivo": "04.pkl",
+  "fecha": "2026-12-20T22:05",
+  "segundos": 19.7
+ },
+ {
+  "etiqueta": "Penal · Violencia familiar · Sentencia de juicio oral",
+  "perfil": "abogado",
+  "archivo": "05.pkl",
+  "fecha": "2026-12-20T22:06",
+  "segundos": 53.0
+ },
+ {
+  "etiqueta": "Penal · Abuso sexual infantil · Sentencia de juicio oral",
+  "perfil": "abogado",
+  "archivo": "06.pkl",
+  "fecha": "2026-12-20T22:06",
+  "segundos": 19.0
+ },
+ {
+  "etiqueta": "Penal · Violación · Vinculación a proceso",
+  "perfil": "abogado",
+  "archivo": "07.pkl",
+  "fecha": "2026-12-20T22:07",
+  "segundos": 30.3
+ },
+ {
+  "etiqueta": "Penal · Fraude · No vinculación (apela el MP)",
+  "perfil": "abogado",
+  "archivo": "08.pkl",
+  "fecha": "2026-12-20T22:07",
+  "segundos": 24.2
+ },
+ {
+  "etiqueta": "Penal · Despojo de inmuebles · Vinculación a proceso",
+  "perfil": "abogado",
+  "archivo": "09.pkl",
+  "fecha": "2026-12-20T22:08",
+  "segundos": 26.8
+ },
+ {
+  "etiqueta": "Penal · Homicidio culposo (tránsito) · Sentencia de juicio oral",
+  "perfil": "abogado",
+  "archivo": "10.pkl",
+  "fecha": "2026-12-20T22:08",
+  "segundos": 31.7
+ },
+ {
+  "etiqueta": "Penal · Amenazas · Sentencia de juicio oral",
+  "perfil": "abogado",
+  "archivo": "11.pkl",
+  "fecha": "2026-12-20T22:09",
+  "segundos": 21.9
+ },
+ {
+  "etiqueta": "Penal · Abandono de familiares · Sentencia de juicio oral",
+  "perfil": "abogado",
+  "archivo": "12.pkl",
+  "fecha": "2026-12-20T22:09",
+  "segundos": 28.5
+ },
+ {
+  "etiqueta": "Penal · Secuestro agravado · Sentencia de juicio oral",
+  "perfil": "abogado",
+  "archivo": "13.pkl",
+  "fecha": "2026-12-20T22:11",
+  "segundos": 93.3
+ },
+ {
+  "etiqueta": "Penal · Lesiones calificadas · Sentencia de juicio oral",
+  "perfil": "abogado",
+  "archivo": "14.pkl",
+  "fecha": "2026-12-20T22:11",
+  "segundos": 19.4
+ },
+ {
+  "etiqueta": "Penal · Justicia para adolescentes · Medida de internamiento (sin tipo en el corpus)",
+  "perfil": "abogado",
+  "archivo": "15.pkl",
+  "fecha": "2026-12-20T22:11",
+  "segundos": 22.4
+ },
+ {
+  "etiqueta": "Penal · Ejecución de sentencia · Libertad condicionada (sin tipo en el corpus)",
+  "perfil": "abogado",
+  "archivo": "16.pkl",
+  "fecha": "2026-12-20T22:12",
+  "segundos": 21.5
+ },
+ {
+  "etiqueta": "Penal · Robo calificado · Vinculación a proceso",
+  "perfil": "tribunal",
+  "archivo": "17.pkl",
+  "fecha": "2026-12-20T22:12",
+  "segundos": 20.3
+ },
+ {
+  "etiqueta": "Penal · Homicidio calificado · Prisión preventiva",
+  "perfil": "tribunal",
+  "archivo": "18.pkl",
+  "fecha": "2026-12-20T22:12",
+  "segundos": 15.9
+ },
+ {
+  "etiqueta": "Penal · Abuso sexual infantil · Sentencia de juicio oral",
+  "perfil": "tribunal",
+  "archivo": "19.pkl",
+  "fecha": "2026-12-20T22:13",
+  "segundos": 25.9
+ },
+ {
+  "etiqueta": "Penal · Fraude · No vinculación (apela el MP)",
+  "perfil": "tribunal",
+  "archivo": "20.pkl",
+  "fecha": "2026-12-20T22:13",
+  "segundos": 31.9
+ }
+]
