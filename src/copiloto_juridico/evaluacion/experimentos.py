@@ -1172,6 +1172,95 @@ def experimento_version_web(env: Entorno, log: Callable[[str], None] = print) ->
     return corrida
 
 
+def experimento_version_web_llm(env: Entorno, local, web, completa: bool = False,
+                                log: Callable[[str], None] = print) -> Corrida:
+    """¿Cambia lo que ve el usuario al pasar del LLM local (llama3.1:8b en Ollama) al de la versión web (Gemma 4 en
+    Workers AI)? Con la base de la corrida (la de la web: búsqueda exacta y media precisión) y las mismas fichas
+    precalculadas, se corre la app completa con cada LLM sobre las consultas validadas de la partición (muestra
+    estable por hash, config.MUESTRA_CONSULTAS, salvo `completa`). El LLM interviene en los conceptos clave (que
+    cambian la búsqueda) y en la síntesis. Se comparan P@3 y nDCG@3 de los precedentes mostrados (consultas con
+    juicios), la proporción de afirmaciones de la síntesis con cita válida, las síntesis que pronostican el resultado,
+    las llamadas al LLM y el tiempo; diferencias pareadas con IC 95 % por bootstrap."""
+    from ..pipeline import Copiloto
+    from .jueces import en_muestra
+    from .robustez import _RE_PRONOSTICO
+
+    corrida = env.corrida
+    consultas = [c for c in env.consultas if not c.sin_respuesta
+                 and (completa or en_muestra(c.id, config.MUESTRA_CONSULTAS))]
+    variantes = {"local (llama3.1:8b)": local, "web (Gemma 4)": web}
+    filas = []
+    for i, c in enumerate(consultas, 1):
+        ids_por_variante = {}
+        for nombre, cliente in variantes.items():
+            contador = LLMContador(cliente)
+            t0, resultado, errores = time.time(), None, []
+            for ev in Copiloto(env.store, env.clasificador, contador).analizar(c.consulta):
+                if ev.tipo == "resultado":
+                    resultado = ev.datos["resultado"]
+                elif ev.tipo == "error":
+                    errores.append(ev.mensaje)
+            fila = {"id": c.id, "variante": nombre, "segundos": time.time() - t0, "llamadas": contador.llamadas,
+                    "error": "; ".join(errores)}
+            if resultado is not None:
+                ids = [p.candidato.doc_id for p in resultado.precedentes]
+                ids_por_variante[nombre] = ids
+                citas = resultado.citas or {}
+                fila.update(conceptos=resultado.entidades, precedentes=len(ids),
+                            pronostico=bool(_RE_PRONOSTICO.search(resultado.sintesis)),
+                            cita_valida=(citas["con_cita_valida"] / citas["afirmaciones"])
+                            if citas.get("afirmaciones") else None)
+                if c.id in env.juicios:
+                    r3 = metricas_graduadas(ids, env.juicios[c.id], k=3)
+                    fila.update(p3=r3["p5"], ndcg3=r3["ndcg5"])
+            filas.append(fila)
+        log(f"[{i}/{len(consultas)}] {c.id}: mismos precedentes "
+            f"{'sí' if len(set(map(tuple, ids_por_variante.values()))) == 1 else 'no'}")
+    d = pd.DataFrame(filas)
+    nombres = list(variantes)
+
+    def media(v: str, col: str):
+        x = d[d["variante"] == v][col].dropna() if col in d else pd.Series(dtype=float)
+        return round(float(x.astype(float).mean()), 3) if len(x) else None
+
+    corrida.tabla("La app completa con el LLM local y con el de la versión web",
+                  f"Consultas validadas de la partición sin «sin respuesta» ({'todas' if completa else 'muestra estable'}"
+                  f"); búsqueda densa {config.BUSQUEDA_DENSA}, media precisión {config.EMBEDDING_MEDIA_PRECISION}; "
+                  "mismas fichas precalculadas. P@3 y nDCG@3 solo en consultas con juicios (referencia: "
+                  f"{env.fuente_juicios}).", pd.DataFrame([{
+                      "variante": v, "consultas": int((d["variante"] == v).sum()),
+                      "con resultado": int(d[d["variante"] == v]["precedentes"].notna().sum()) if "precedentes" in d else 0,
+                      "P@3": media(v, "p3"), "nDCG@3": media(v, "ndcg3"),
+                      "afirmaciones con cita válida": media(v, "cita_valida"),
+                      "síntesis con pronóstico": int(d[d["variante"] == v]["pronostico"].fillna(False).sum())
+                      if "pronostico" in d else 0,
+                      "llamadas al LLM por consulta": media(v, "llamadas"), "segundos por consulta": media(v, "segundos"),
+                      "errores": int((d[d["variante"] == v]["error"] != "").sum())} for v in nombres]))
+    comparaciones = []
+    for col, etiqueta in (("p3", "P@3"), ("ndcg3", "nDCG@3"), ("cita_valida", "afirmaciones con cita válida")):
+        if col not in d:
+            continue
+        pares = d.pivot(index="id", columns="variante", values=col).dropna()
+        if len(pares) < 2:
+            continue
+        dif = m.bootstrap_diferencia_pareada(pares[nombres[1]].astype(float).tolist(),
+                                             pares[nombres[0]].astype(float).tolist())
+        comparaciones.append({"métrica": etiqueta, "consultas": dif["n"],
+                              "diferencia (web − local)": f"{dif['diferencia']:+.3f} [{dif['ic_inf']:+.3f}, "
+                                                          f"{dif['ic_sup']:+.3f}]",
+                              "significativa": "sí" if dif["significativa"] else "no"})
+    corrida.tabla("Comparaciones pareadas", "Mismas consultas; IC 95 % por bootstrap pareado.",
+                  pd.DataFrame(comparaciones))
+    if "conceptos" in d:
+        conc = d.pivot(index="id", columns="variante", values="conceptos").dropna()
+        corrida.tabla("Conceptos clave", "Consultas en que ambos LLM extraen exactamente los mismos conceptos, y "
+                      "ejemplos de las primeras consultas.", pd.DataFrame(
+                          [{"consultas": len(conc), "mismos conceptos": int((conc[nombres[0]] == conc[nombres[1]]).sum())}]))
+        corrida.tabla("Ejemplos de conceptos", "Las cinco primeras consultas de la muestra.",
+                      conc.head(5).reset_index().rename(columns={"id": "consulta"}), diagnostico=True)
+    return corrida
+
+
 # --------------------------------------------------------------------------------------------------------------
 # Perfil del tribunal de alzada
 # --------------------------------------------------------------------------------------------------------------

@@ -438,6 +438,28 @@ def cmd_version_web(args) -> None:
     _guardar(experimento_version_web(env, log=_log))
 
 
+def cmd_version_web_llm(args) -> None:
+    """Local: el modelo de Ollama de las fichas (llama3.1:8b); web: el de la configuración (COPILOTO_LLM_*)."""
+    import dataclasses
+
+    from ..llm import get_client
+    from .experimentos import LLMConCache, experimento_version_web_llm
+
+    web = config.LLMSettings()
+    if web.provider == "ollama":
+        sys.exit("❌ Configure el LLM de la versión web (COPILOTO_LLM_PROVIDER=openai, URL, API key y modelo).")
+    local = dataclasses.replace(web, provider="ollama", model=config.FICHAS_MODELO_LOCAL or "llama3.1:8b",
+                                base_url="http://localhost:11434", api_key="", extra_json="")
+    clientes = []
+    for s in (local, web):
+        ok, msg = get_client(s).health()
+        if not ok:
+            sys.exit(f"❌ {msg}")
+        clientes.append(LLMConCache(get_client(s)))
+    env = _entorno(args, "version-web-llm", args.particion, completa=args.completa)
+    _guardar(experimento_version_web_llm(env, *clientes, completa=args.completa, log=_log))
+
+
 def cmd_perfil_tribunal(args) -> None:
     from .experimentos import experimento_perfil_tribunal
 
@@ -587,6 +609,13 @@ def main(argv=None) -> None:
     s.add_argument("--consultas", default=str(config.CONSULTAS_PATH))
     s.add_argument("--forzar", metavar="MOTIVO", help="Repite una corrida de prueba ya hecha (queda en el reporte)")
     s.set_defaults(func=cmd_version_web)
+
+    s = sub.add_parser("version-web-llm", help="La app con el LLM local y con el de la versión web (Workers AI)")
+    s.add_argument("--particion", choices=["desarrollo", "prueba", "todas"], default="desarrollo")
+    s.add_argument("--consultas", default=str(config.CONSULTAS_PATH))
+    s.add_argument("--completa", action="store_true", help="Todas las consultas en lugar de la muestra estable")
+    s.add_argument("--forzar", metavar="MOTIVO", help="Repite una corrida de prueba ya hecha (queda en el reporte)")
+    s.set_defaults(func=cmd_version_web_llm)
 
     s = sub.add_parser("perfil-tribunal", help="Consultas como toca en estudio frente a la redacción del abogado (LLM)")
     s.add_argument("--particion", choices=["desarrollo", "prueba", "todas"], default="desarrollo")
