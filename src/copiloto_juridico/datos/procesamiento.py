@@ -95,7 +95,7 @@ def ocr_pagina(pdf_path: Path, numero: int) -> str:
             subprocess.run(["pdftoppm", "-r", str(config.PDF_OCR_DPI), "-gray", "-png", "-singlefile", "-f", str(numero),
                             "-l", str(numero), str(pdf_path), str(imagen)], check=True, capture_output=True, timeout=120)
             return subprocess.run(["tesseract", f"{imagen}.png", "stdout", "-l", "spa"], check=True,
-                                  capture_output=True, text=True, timeout=300).stdout
+                                  capture_output=True, text=True, encoding="utf-8", timeout=300).stdout
         except (OSError, subprocess.SubprocessError) as e:
             logger.warning("OCR fallido en pág %s de %s: %s", numero, pdf_path.name, e)
             return ""

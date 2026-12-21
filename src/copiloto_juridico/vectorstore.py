@@ -122,7 +122,7 @@ class SentenciasStore:
 
         fingerprint = {k: self.manifest[k] for k in ("corpus_fingerprint", "embedding_model", "num_chunks")}
         fp_path = config.CHROMA_DIR / _FINGERPRINT_FILE
-        if fp_path.exists() and json.loads(fp_path.read_text()) == fingerprint:
+        if fp_path.exists() and json.loads(fp_path.read_text(encoding="utf-8")) == fingerprint:
             client = chromadb.PersistentClient(path=str(config.CHROMA_DIR))
             return client.get_collection(config.COLLECTION_NAME)
 
@@ -141,7 +141,7 @@ class SentenciasStore:
                 metadatas=[{"doc_id": d, **meta_docs[d]} for d in part["doc_id"]],
             )
             log(f"   -> {min(start + lote, len(chunks))}/{len(chunks)} fragmentos indexados")
-        fp_path.write_text(json.dumps(fingerprint))
+        fp_path.write_text(json.dumps(fingerprint), encoding="utf-8")
         return collection
 
     # --- Consultas ---

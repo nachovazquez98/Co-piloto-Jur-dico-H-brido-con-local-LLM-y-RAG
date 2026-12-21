@@ -77,7 +77,7 @@ def test_validacion_lista_todos_los_problemas(tmp_path):
         {"id": "3", "consulta": "x", "doc_id_fuente": "fraude-0.pdf", "tipo": "penal/fraude", "familia": "robo",
          "particion": "prueba", "sin_respuesta": True},
     ]
-    path.write_text("\n".join(json.dumps(f) for f in filas))
+    path.write_text("\n".join(json.dumps(f) for f in filas), encoding="utf-8")
     familias = {t: fam.asignar_familia(t).familia for t in corpus["tipo"].unique()}
     with pytest.raises(cj.ErrorValidacion) as e:
         cj.cargar_consultas(path, corpus, familias)
@@ -90,16 +90,16 @@ def test_validacion_lista_todos_los_problemas(tmp_path):
 
 def _escribir(tmp_path, filas):
     p = tmp_path / "ok.jsonl"
-    p.write_text("\n".join(json.dumps(f) for f in filas))
+    p.write_text("\n".join(json.dumps(f) for f in filas), encoding="utf-8")
     return p
 
 
 def test_juicios_se_validan(tmp_path):
     p = tmp_path / "j.csv"
-    p.write_text("consulta_id,doc_id,relevancia,anotador\nB1,d1,2,ana\nB1,d2,0,ana\nB1,d1,2,luis\nB1,d2,1,luis\n")
+    p.write_text("consulta_id,doc_id,relevancia,anotador\nB1,d1,2,ana\nB1,d2,0,ana\nB1,d1,2,luis\nB1,d2,1,luis\n", encoding="utf-8")
     j = cj.cargar_juicios(p, {"B1"})
     assert cj.relevancia_por_par(j, "ana") == {"B1": {"d1": 2, "d2": 0}}
-    p.write_text("consulta_id,doc_id,relevancia,anotador\nB1,d1,3,ana\n")
+    p.write_text("consulta_id,doc_id,relevancia,anotador\nB1,d1,3,ana\n", encoding="utf-8")
     with pytest.raises(cj.ErrorValidacion):
         cj.cargar_juicios(p)
 
@@ -250,10 +250,10 @@ def test_reporte_guarda_json_y_md(tmp_path):
     cor = Corrida("prueba", parametros={"particion": "desarrollo"}, borrador=True)
     cor.tabla("Tabla", "desc", pd.DataFrame([{"variante": "x", "Hit@3": 0.5, "n": np.int64(3)}]))
     pj, pm = cor.guardar(tmp_path)
-    datos = json.loads(pj.read_text())
+    datos = json.loads(pj.read_text(encoding="utf-8"))
     assert datos["borrador"] and datos["tablas"]["Tabla"]["filas"][0]["n"] == 3
     assert "configuracion" in datos and "corpus_fingerprint" in datos
-    assert "BORRADOR" in pm.read_text()
+    assert "BORRADOR" in pm.read_text(encoding="utf-8")
     assert ultimo_resultado("prueba", tmp_path)["_archivo"] == pj.name
     assert ultimo_resultado("prueba", tmp_path, particion="desarrollo")["_archivo"] == pj.name
     assert ultimo_resultado("prueba", tmp_path, particion="prueba") is None  # solo la evaluación final

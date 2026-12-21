@@ -8,7 +8,7 @@ híbrida (embeddings + BM25), un LLM local y una interfaz web.**
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=yellow)
 ![Streamlit](https://img.shields.io/badge/Streamlit-App_web-ff4b4b?logo=streamlit)
 ![Ollama](https://img.shields.io/badge/Ollama-LLM_local-blueviolet)
-![Version](https://img.shields.io/badge/versión-11.2.0-informational)
+![Version](https://img.shields.io/badge/versión-11.2.1-informational)
 ![License](https://img.shields.io/badge/licencia-MIT-green)
 
 </div>
@@ -40,11 +40,16 @@ todo, pero no es obligatoria.
 ```bash
 git clone https://github.com/nachovazquez98/Co-piloto-Jur-dico-H-brido-con-local-LLM-y-RAG.git
 cd Co-piloto-Jur-dico-H-brido-con-local-LLM-y-RAG
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt && pip install -e .
 ollama pull llama3.1:8b
 streamlit run app/Copiloto.py
 ```
+
+**Windows:** instala [Python 3.12](https://www.python.org/downloads/windows/) (marca *Add python.exe to PATH*) y
+[Ollama](https://ollama.com/download/windows), descarga el proyecto (`git clone` o *Code → Download ZIP*) y haz doble
+clic en `windows\instalar.bat` una sola vez (dependencias y modelo de 4.9 GB); después, `windows\iniciar.bat` abre la
+app en el navegador.
 
 El repositorio trae todo lo que la app necesita: el texto de las 2,495 sentencias (`data/corpus/`), sus embeddings
 (`data/indice/`) y las fichas precalculadas (`data/fichas/`). En el primer arranque se descarga el modelo de

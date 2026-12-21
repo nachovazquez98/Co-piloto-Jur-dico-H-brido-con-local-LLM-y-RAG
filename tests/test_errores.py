@@ -63,7 +63,7 @@ def test_lee_la_corrida_de_fichas_referencia(tmp_path, monkeypatch):
                     "sentido_ficha": "CONFIRMA"},
                    {"doc_id": "b.pdf", "familia_ref": "robo", "familia_ficha": "robo", "sentido_ref": "CONFIRMA",
                     "sentido_ficha": "CONFIRMA"}]}}}
-    (tmp_path / "20261113-000000_abc_fichas-referencia.json").write_text(json.dumps(corrida))
+    (tmp_path / "20261113-000000_abc_fichas-referencia.json").write_text(json.dumps(corrida), encoding="utf-8")
     monkeypatch.setattr(E.config, "RESULTADOS_DIR", tmp_path)
     monkeypatch.setattr(E.cargar_corrida, "__defaults__", (tmp_path,))
 

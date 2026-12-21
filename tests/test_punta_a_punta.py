@@ -11,9 +11,9 @@ from pathlib import Path
 def test_pipeline_completo_con_llm_simulado(tmp_path):
     env = {**os.environ, "COPILOTO_ROOT": str(tmp_path), "COPILOTO_CHROMA_DIR": str(tmp_path / "chroma"),
            "COPILOTO_EVAL_DIR": str(tmp_path / "evaluacion"), "COPILOTO_FICHAS_PRECALCULADAS": "false",
-           "COPILOTO_MATERIAS": "penal", "CUDA_VISIBLE_DEVICES": ""}
+           "COPILOTO_MATERIAS": "penal", "CUDA_VISIBLE_DEVICES": "", "PYTHONIOENCODING": "utf-8"}
     r = subprocess.run([sys.executable, str(Path(__file__).parent / "e2e" / "correr.py")], env=env,
-                       capture_output=True, text=True, timeout=600)
+                       capture_output=True, text=True, encoding="utf-8", timeout=600)
     assert r.returncode == 0, r.stderr[-3000:]
     out = json.loads(r.stdout.strip().splitlines()[-1])
     assert out["errores"] == []

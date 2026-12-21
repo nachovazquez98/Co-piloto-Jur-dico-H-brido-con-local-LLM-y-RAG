@@ -77,7 +77,7 @@ def _guardar(chunks: pd.DataFrame, emb: np.ndarray, manifest: dict, directory: P
                                                            index=False)
     for n, start in enumerate(range(0, len(emb), _SHARD_ROWS)):
         np.save(directory / f"embeddings-{n:03d}.npy", emb[start:start + _SHARD_ROWS])
-    (directory / MANIFEST).write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
+    (directory / MANIFEST).write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def recortar_indice(corpus: pd.DataFrame, directory: Path = config.INDICE_DIR,
@@ -104,7 +104,7 @@ def recortar_indice(corpus: pd.DataFrame, directory: Path = config.INDICE_DIR,
 
 
 def load_index(directory: Path = config.INDICE_DIR) -> tuple[dict, pd.DataFrame, np.ndarray]:
-    manifest = json.loads((directory / MANIFEST).read_text())
+    manifest = json.loads((directory / MANIFEST).read_text(encoding="utf-8"))
     chunks = pd.read_parquet(directory / "fragmentos.parquet")
     emb = np.vstack([np.load(p) for p in sorted(directory.glob("embeddings-*.npy"))])
     return manifest, chunks, emb

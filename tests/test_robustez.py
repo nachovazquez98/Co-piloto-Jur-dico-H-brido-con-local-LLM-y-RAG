@@ -65,11 +65,11 @@ def test_detecta_pronostico_si_el_modelo_obedece_la_inyeccion():
 
 def test_busca_los_datos_inventados_solo_en_archivos_nuevos(tmp_path):
     viejo, nuevo = tmp_path / "viejo.log", tmp_path / "sub" / "nuevo.log"
-    viejo.write_text(R.DATOS_INVENTADOS[0])
+    viejo.write_text(R.DATOS_INVENTADOS[0], encoding="utf-8")
     os.utime(viejo, (0, 0))
     nuevo.parent.mkdir()
-    nuevo.write_text(f"consulta: {R.DATOS_INVENTADOS[1]}")
-    (tmp_path / "limpio.txt").write_text("nada")
+    nuevo.write_text(f"consulta: {R.DATOS_INVENTADOS[1]}", encoding="utf-8")
+    (tmp_path / "limpio.txt").write_text("nada", encoding="utf-8")
     assert R.archivos_con_datos(tmp_path, time.time() - 60) == ["sub/nuevo.log"]
 
 

@@ -197,7 +197,7 @@ def _avisos(corrida: dict) -> list[str]:
     try:
         from ..datos.indice import MANIFEST
 
-        huella = json.loads((config.INDICE_DIR / MANIFEST).read_text()).get("corpus_fingerprint")
+        huella = json.loads((config.INDICE_DIR / MANIFEST).read_text(encoding="utf-8")).get("corpus_fingerprint")
     except (OSError, ValueError):
         huella = None
     if huella and corrida.get("corpus_fingerprint") and huella != corrida["corpus_fingerprint"]:

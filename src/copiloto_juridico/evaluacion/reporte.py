@@ -24,7 +24,7 @@ from .. import config
 def _git(*args: str) -> str:
     try:
         return subprocess.run(["git", *args], cwd=config.ROOT_DIR, capture_output=True, text=True,
-                              timeout=10).stdout.strip()
+                              encoding="utf-8", timeout=10).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
 
@@ -98,7 +98,7 @@ class Corrida:
         from ..datos.indice import MANIFEST
 
         try:
-            manifest = json.loads((config.INDICE_DIR / MANIFEST).read_text())
+            manifest = json.loads((config.INDICE_DIR / MANIFEST).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             manifest = {}
         return {"comando": self.comando, "fecha": datetime.now().isoformat(timespec="seconds"), **self.git,

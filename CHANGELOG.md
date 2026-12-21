@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [11.2.1] - 2026-12-20
+
+### Añadido
+- Instalación en Windows con doble clic: `windows\instalar.bat` (entorno de Python, dependencias y modelo) y
+  `windows\iniciar.bat` (abre la app en el navegador). La integración continua instala con ese mismo script y corre
+  las pruebas en Windows.
+
+### Corregido
+- Lectura y escritura de archivos de texto en UTF-8 explícito: en Windows la codificación por defecto es cp1252.
+
 ## [11.2.0] - 2026-11-23
 
 Evaluación sin anotadores humanos (no hay abogados disponibles): la referencia sale de la categoría que asignó el STJ,

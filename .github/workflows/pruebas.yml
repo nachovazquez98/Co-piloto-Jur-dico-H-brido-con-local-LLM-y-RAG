@@ -22,3 +22,22 @@ jobs:
         run: python -m pyflakes src tests app
       - name: pytest
         run: python -m pytest -q
+
+  # La instalación de Windows con el mismo script que usa el usuario (windows\instalar.bat). El runner no tiene
+  # Ollama: el script termina con el código 2 ("falta Ollama") después de instalar las dependencias de Python.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: windows\instalar.bat
+        shell: cmd
+        run: |
+          call windows\instalar.bat < NUL
+          if %ERRORLEVEL% EQU 2 exit /b 0
+          exit /b %ERRORLEVEL%
+      - name: pytest
+        shell: cmd
+        run: .venv\Scripts\python.exe -m pytest -q
