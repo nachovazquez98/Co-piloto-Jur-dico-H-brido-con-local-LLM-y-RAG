@@ -162,6 +162,9 @@ class OpenAICompatibleClient(LLMClient):
                     r.raise_for_status()
                 except requests.HTTPError:
                     raise _error_http(r) from None
+                # Los eventos del servidor (text/event-stream) van siempre en UTF-8; sin charset en la cabecera,
+                # requests supondría ISO-8859-1 y «apelación» llegaría como «apelaciÃ³n» (así responde Workers AI).
+                r.encoding = "utf-8"
                 for line in r.iter_lines(decode_unicode=True):
                     if not line or not line.startswith("data:"):
                         continue

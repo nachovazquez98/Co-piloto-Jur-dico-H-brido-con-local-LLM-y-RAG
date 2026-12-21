@@ -139,3 +139,15 @@ def test_media_precision_carga_el_modelo_en_float16(monkeypatch):
     monkeypatch.setattr(config, "EMBEDDING_MEDIA_PRECISION", False)
     embeddings._cargar("modelo", "cpu")
     assert recibidos[0]["model_kwargs"] == {"dtype": torch.float16} and "model_kwargs" not in recibidos[1]
+
+
+def test_streaming_sin_charset_se_lee_en_utf8(monkeypatch):
+    import io
+
+    r = llm.requests.models.Response()
+    r.status_code, r.headers["Content-Type"] = 200, "text/event-stream"  # sin charset, como Workers AI
+    r.raw = io.BytesIO('data: {"choices":[{"delta":{"content":"apelación"}}]}\n\ndata: [DONE]\n'.encode("utf-8"))
+    r.encoding = llm.requests.utils.get_encoding_from_headers(r.headers)  # lo que hace requests: ISO-8859-1
+    monkeypatch.setattr(llm.requests, "post", lambda *a, **k: r)
+    c = llm.get_client(config.LLMSettings(provider="openai", base_url=URL, api_key="k", model="m"))
+    assert c.generate("x") == "apelación"
