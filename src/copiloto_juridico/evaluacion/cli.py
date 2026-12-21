@@ -431,6 +431,13 @@ def cmd_precedentes(args) -> None:
     _guardar(experimento_precedentes(env, _llm(), log=_log))
 
 
+def cmd_version_web(args) -> None:
+    from .experimentos import experimento_version_web
+
+    env = _entorno(args, "version-web", args.particion)
+    _guardar(experimento_version_web(env, log=_log))
+
+
 def cmd_perfil_tribunal(args) -> None:
     from .experimentos import experimento_perfil_tribunal
 
@@ -574,6 +581,12 @@ def main(argv=None) -> None:
     s.add_argument("--consultas", default=str(config.CONSULTAS_PATH))
     s.add_argument("--forzar", metavar="MOTIVO", help="Repite una corrida de prueba ya hecha (queda en el reporte)")
     s.set_defaults(func=cmd_precedentes)
+
+    s = sub.add_parser("version-web", help="Versión web (búsqueda exacta, embeddings en media precisión) frente a la local")
+    s.add_argument("--particion", choices=["desarrollo", "prueba", "todas"], default="desarrollo")
+    s.add_argument("--consultas", default=str(config.CONSULTAS_PATH))
+    s.add_argument("--forzar", metavar="MOTIVO", help="Repite una corrida de prueba ya hecha (queda en el reporte)")
+    s.set_defaults(func=cmd_version_web)
 
     s = sub.add_parser("perfil-tribunal", help="Consultas como toca en estudio frente a la redacción del abogado (LLM)")
     s.add_argument("--particion", choices=["desarrollo", "prueba", "todas"], default="desarrollo")

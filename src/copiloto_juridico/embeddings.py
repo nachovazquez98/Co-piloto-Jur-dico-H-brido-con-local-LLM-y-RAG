@@ -34,7 +34,7 @@ def _cargar(model_name: str, device: str):
     except OSError:
         logger.info("Modelo no encontrado en caché; descargándolo del Hub...")
         model = SentenceTransformer(model_name, device=device)
-    if device == "cuda":
+    if device == "cuda" or config.EMBEDDING_MEDIA_PRECISION:
         model.half()
     return model
 

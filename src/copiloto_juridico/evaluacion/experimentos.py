@@ -1084,6 +1084,95 @@ def experimento_precedentes(env: Entorno, llm, log: Callable[[str], None] = prin
 
 
 # --------------------------------------------------------------------------------------------------------------
+# Versión web (rama web): búsqueda exacta sin ChromaDB y embeddings en media precisión
+# --------------------------------------------------------------------------------------------------------------
+
+
+def experimento_version_web(env: Entorno, log: Callable[[str], None] = print) -> Corrida:
+    """¿Cambian los precedentes que ve el usuario en la versión web? En las mismas consultas validadas con juicios,
+    todo en CPU, se cruzan la búsqueda densa (ChromaDB/HNSW, la local, o exacta con NumPy, sin base vectorial) y la
+    precisión del modelo de embeddings (completa o media): la web usa NumPy y media precisión para caber en los
+    2.7 GB de Streamlit Community Cloud. Se mide la lista de la app (`pipeline.buscar_candidatos`, con el orden por
+    facetas): P@3, nDCG@3 y nDCG@5 contra la referencia, diferencias pareadas por bootstrap con la local y cuántas
+    consultas muestran los mismos precedentes."""
+    import copy
+
+    from .. import embeddings as E
+    from ..clasificador import construir_clasificador
+    from ..pipeline import buscar_candidatos
+
+    corrida = env.corrida
+    preparadas = [p for p in preparar(env) if not p.consulta.sin_respuesta and p.consulta.id in env.juicios]
+    web = copy.copy(env.store)  # el mismo índice y corpus, sin la colección de ChromaDB
+    web.collection = None
+    web.chunk_tipo = web.corpus.loc[web.chunk_doc, "tipo"].to_numpy()
+    web.chunk_materia = web.corpus.loc[web.chunk_doc, "materia"].to_numpy()
+    previo = config.EMBEDDING_MEDIA_PRECISION
+    config.EMBEDDING_MEDIA_PRECISION = True
+    E.get_model.cache_clear()
+    try:
+        clas_web = construir_clasificador(env.store.corpus["tipo"].unique().tolist())
+        q_web = E.embed_texts([p.consulta.consulta for p in preparadas], kind="query")
+    finally:
+        config.EMBEDDING_MEDIA_PRECISION = previo
+        E.get_model.cache_clear()
+    k = config.RAG_NUM_RESULTS_DESIRED
+    LOCAL = "local (ChromaDB, precisión completa)"
+    variantes = {LOCAL: (env.store, env.clasificador, False), "ChromaDB, media precisión": (env.store, clas_web, True),
+                 "NumPy, precisión completa": (web, env.clasificador, False),
+                 "web (NumPy, media precisión)": (web, clas_web, True)}
+    filas, coincidencias = [], []
+    for i, (p, qw) in enumerate(zip(preparadas, q_web), 1):
+        c, juicios = p.consulta, env.juicios[p.consulta.id]
+        res = {}
+        for nombre, (store, clas, media) in variantes.items():
+            b = buscar_candidatos(store, clas, c.consulta, p.conceptos, qw if media else p.q, k)
+            ids = [cand.doc_id for cand, _ in b.candidatos]
+            res[nombre] = (ids, b.categorias)
+            r3, r5 = metricas_graduadas(ids, juicios, k=3), metricas_graduadas(ids, juicios, k=5)
+            filas.append({"id": c.id, "variante": nombre, "p3": r3["p5"], "ndcg3": r3["ndcg5"], "ndcg5": r5["ndcg5"],
+                          "cob3": r3["cobertura"]})
+        for nombre in list(variantes)[1:]:
+            coincidencias.append({"id": c.id, "variante": nombre,
+                                  "orden": res[nombre][0][:3] == res[LOCAL][0][:3],
+                                  "conjunto": set(res[nombre][0][:3]) == set(res[LOCAL][0][:3]),
+                                  "categorias": res[nombre][1] == res[LOCAL][1],
+                                  "coseno": float(np.dot(p.q, qw))})
+        if i % 10 == 0:
+            log(f"[{i}/{len(preparadas)}]")
+    d, co = pd.DataFrame(filas), pd.DataFrame(coincidencias)
+    corrida.tabla("Precedentes que ve el usuario según la búsqueda densa y la precisión de los embeddings",
+                  f"Referencia: {env.fuente_juicios}. Lista de la app con el orden por facetas (sin QC_1, como la app), "
+                  "todo en CPU. Los no juzgados cuentan 0.", pd.DataFrame([
+                      {"variante": v, "consultas": int((d["variante"] == v).sum()),
+                       "P@3": round(d[d["variante"] == v]["p3"].mean(), 3),
+                       "nDCG@3": round(d[d["variante"] == v]["ndcg3"].mean(), 3),
+                       "nDCG@5": round(d[d["variante"] == v]["ndcg5"].mean(), 3),
+                       "cobertura de juicios @3": round(d[d["variante"] == v]["cob3"].mean(), 3)} for v in variantes]))
+    comparaciones = []
+    for v in list(variantes)[1:]:
+        for metr, etiqueta in (("p3", "P@3"), ("ndcg3", "nDCG@3"), ("ndcg5", "nDCG@5")):
+            xa = d[d["variante"] == v].set_index("id")[metr]
+            xb = d[d["variante"] == LOCAL].set_index("id")[metr]
+            dif = m.bootstrap_diferencia_pareada(xa.tolist(), xb.loc[xa.index].tolist())
+            comparaciones.append({"variante": v, "métrica": etiqueta, "consultas": dif["n"],
+                                  "diferencia (variante − local)": f"{dif['diferencia']:+.3f} [{dif['ic_inf']:+.3f}, "
+                                                                   f"{dif['ic_sup']:+.3f}]",
+                                  "significativa": "sí" if dif["significativa"] else "no"})
+    corrida.tabla("Comparaciones pareadas con la local", "Mismas consultas; IC 95 % por bootstrap pareado.",
+                  pd.DataFrame(comparaciones))
+    corrida.tabla("Coincidencia con la local", "Consultas en que la variante muestra los mismos 3 precedentes que la "
+                  "local o filtra por las mismas categorías; coseno entre el embedding de la consulta en precisión "
+                  "completa y en media precisión.", pd.DataFrame([{
+                      "variante": v, "consultas": int((co["variante"] == v).sum()),
+                      "mismos 3 en el mismo orden": int(co[co["variante"] == v]["orden"].sum()),
+                      "mismos 3": int(co[co["variante"] == v]["conjunto"].sum()),
+                      "mismas categorías del filtro": int(co[co["variante"] == v]["categorias"].sum()),
+                      "coseno mínimo": round(co["coseno"].min(), 5)} for v in list(variantes)[1:]]))
+    return corrida
+
+
+# --------------------------------------------------------------------------------------------------------------
 # Perfil del tribunal de alzada
 # --------------------------------------------------------------------------------------------------------------
 

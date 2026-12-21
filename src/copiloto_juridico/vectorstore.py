@@ -109,13 +109,20 @@ class SentenciasStore:
         self.corpus = load_corpus().set_index("id", drop=False)
         self.chunk_doc = chunks["doc_id"].to_numpy()
         self.emb = emb  # float16, para calcular similitudes de documentos recuperados solo por BM25
-        self.collection = self._abrir_chroma(chunks, emb, log)
+        if config.BUSQUEDA_DENSA == "numpy":
+            self.collection = None  # búsqueda exacta sobre self.emb (versión web)
+            self.chunk_tipo = self.corpus.loc[self.chunk_doc, "tipo"].to_numpy()
+            self.chunk_materia = self.corpus.loc[self.chunk_doc, "materia"].to_numpy()
+        elif config.BUSQUEDA_DENSA == "chroma":
+            self.collection = self._abrir_chroma(chunks, emb, log)
+        else:
+            raise ValueError(f"COPILOTO_BUSQUEDA_DENSA desconocida: {config.BUSQUEDA_DENSA} (chroma | numpy)")
         log("Construyendo índice léxico BM25...")
         self.doc_ids = self.corpus["id"].to_numpy()
         self.doc_tipos = self.corpus["tipo"].to_numpy()
         self.doc_materias = self.corpus["materia"].to_numpy()
         self.bm25 = BM25.cargado(self.corpus["texto"].tolist())
-        log(f"✅ Base lista: {len(self.corpus)} sentencias · {self.collection.count()} fragmentos.")
+        log(f"✅ Base lista: {len(self.corpus)} sentencias · {len(self.chunk_doc)} fragmentos.")
 
     def _abrir_chroma(self, chunks: pd.DataFrame, emb: np.ndarray, log: Callable[[str], None]):
         import chromadb
@@ -166,6 +173,8 @@ class SentenciasStore:
         *antes* de buscar vecinos (no es lo mismo que filtrar después)."""
         kwargs = {"query_embeddings": [q.tolist()], "n_results": config.RAG_NUM_CHUNKS_TO_FETCH,
                   "include": ["metadatas", "distances"]}
+        if self.collection is None:
+            return self._densa_exacta(q, tipos, materias)
         if tipos:
             kwargs["where"] = {"tipo": {"$in": list(tipos)}}
         elif materias:
@@ -176,6 +185,30 @@ class SentenciasStore:
             sim = 1.0 - float(dist)
             if sim > mejores.get(meta["doc_id"], -1.0):
                 mejores[meta["doc_id"]] = sim
+        return mejores
+
+    def _densa_exacta(self, q: np.ndarray, tipos: list[str] | None, materias: list[str] | None) -> dict[str, float]:
+        """Lo mismo que `_densa` sin ChromaDB: coseno exacto con todos los fragmentos que pasan el filtro (los
+        embeddings están normalizados), los 300 más cercanos, agrupados por sentencia."""
+        if tipos:
+            filas = np.flatnonzero(np.isin(self.chunk_tipo, list(tipos)))
+        elif materias:
+            filas = np.flatnonzero(np.isin(self.chunk_materia, list(materias)))
+        else:
+            filas = np.arange(len(self.emb))
+        if not len(filas):
+            return {}
+        q = q.astype(np.float32)
+        sims = np.empty(len(filas), dtype=np.float32)
+        for i in range(0, len(filas), 20000):  # por bloques: no se copia la matriz completa a float32
+            sims[i:i + 20000] = self.emb[filas[i:i + 20000]].astype(np.float32) @ q
+        n = min(config.RAG_NUM_CHUNKS_TO_FETCH, len(filas))
+        top = np.argpartition(-sims, n - 1)[:n]
+        mejores: dict[str, float] = {}
+        for j in top[np.argsort(-sims[top])]:
+            d = self.chunk_doc[filas[j]]
+            if float(sims[j]) > mejores.get(d, -1.0):
+                mejores[d] = float(sims[j])
         return mejores
 
     def _similitud_doc(self, doc_id: str, q: np.ndarray) -> float:

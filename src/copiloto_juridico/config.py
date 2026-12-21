@@ -72,6 +72,11 @@ COLLECTION_NAME = "sentencias_judiciales"
 # Modelo multilingüe: el corpus está en español.
 EMBEDDING_MODEL_NAME = _env("COPILOTO_EMBEDDING_MODEL", "intfloat/multilingual-e5-base")
 EMBEDDING_BATCH_SIZE = _env("COPILOTO_EMBEDDING_BATCH_SIZE", 64)
+# Versión web (rama web, Streamlit Community Cloud: CPU y 2.7 GB de RAM como máximo). Media precisión en CPU: el modelo
+# de embeddings ocupa la mitad (en GPU ya se usa siempre). Búsqueda densa "numpy": exacta sobre los embeddings del
+# índice, sin ChromaDB (su base ocupa ~0.7 GB en memoria); "chroma" (HNSW) es la de la evaluación.
+EMBEDDING_MEDIA_PRECISION = _env("COPILOTO_EMBEDDING_MEDIA_PRECISION", False)
+BUSQUEDA_DENSA = _env("COPILOTO_BUSQUEDA_DENSA", "chroma")
 CHUNK_SIZE_CHARS = 1500       # ~400 tokens: cabe en la ventana de 512 tokens del modelo
 CHUNK_OVERLAP_CHARS = 200
 MAX_CHUNKS_PER_DOC = 12       # Fragmentos repartidos uniformemente por sentencia (materias fuera del alcance)
