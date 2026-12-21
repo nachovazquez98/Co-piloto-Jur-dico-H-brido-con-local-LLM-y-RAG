@@ -38,6 +38,10 @@ class _Respuesta:
     def __init__(self, status: int, cuerpo: dict | None = None, lineas: list[str] | None = None):
         self.status_code, self.ok, self._cuerpo, self._lineas = status, status < 400, cuerpo, lineas or []
 
+    def raise_for_status(self):
+        if not self.ok:
+            raise llm.requests.HTTPError(f"{self.status_code} Error for url: {URL}/chat/completions")
+
     def json(self):
         if self._cuerpo is None:
             raise ValueError
@@ -77,9 +81,9 @@ def test_parametros_extra_en_la_peticion(monkeypatch):
 
 @pytest.mark.parametrize("status,cuerpo,clase,texto", [
     (429, {"errors": [{"code": 3036, "message": "You have used up your daily free allocation of 10,000 neurons"}]},
-     llm.CuotaAgotada, "cuota gratuita"),
+     llm.CuotaAgotada, "cuota diaria gratuita"),
     (429, {"errors": [{"code": 3040, "message": "Capacity temporarily exceeded, please try again."}]},
-     llm.LLMError, "saturado"),
+     llm.LLMError, "capacidad disponible"),
     (401, {"errors": [{"code": 10000, "message": "Authentication error"}]}, llm.LLMError, "HTTP 401"),
 ])
 def test_errores_de_la_api_sin_la_cuenta(monkeypatch, status, cuerpo, clase, texto):

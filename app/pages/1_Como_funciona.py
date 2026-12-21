@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import importlib
 import sys
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-# El paquete se usa sin instalar (Streamlit Community Cloud).
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+importlib.import_module("arranque")  # versión web: ruta de src/ y configuración, antes de copiloto_juridico
 
 from copiloto_juridico import config  # noqa: E402
 from copiloto_juridico.ayudas import AVISO_LEGAL, FUNDAMENTOS, GLOSARIO  # noqa: E402
@@ -17,7 +18,6 @@ from copiloto_juridico.evaluacion.reporte import ultimo_resultado  # noqa: E402
 from copiloto_juridico.pipeline import DESCRIPCION_PASOS, PASOS  # noqa: E402
 
 st.set_page_config(page_title="Cómo funciona · Co-piloto Jurídico", page_icon="⚖️", layout="wide")
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ui_common import inject_css  # noqa: E402
 
 inject_css()

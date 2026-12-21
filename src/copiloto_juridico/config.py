@@ -217,6 +217,11 @@ VERIFICAR_CITAS = _env("COPILOTO_VERIFICAR_CITAS", True)
 # Resultados guardados para la demo (cache_resultados.py): la app muestra al instante una consulta ya analizada con
 # la misma configuración. Guarda la consulta en data/cache/resultados (local). La evaluación nunca la usa.
 CACHE_RESULTADOS = _env("COPILOTO_CACHE_RESULTADOS", True)
+# Versión web pública (rama web, app/arranque.py): sin configuración del modelo en la barra lateral, aviso de que la
+# descripción se envía al proveedor del modelo y un límite de análisis en vivo por sesión, porque la cuota gratuita
+# diaria del proveedor es compartida por todos los visitantes. Los ejemplos ya analizados no cuentan.
+MODO_PUBLICO = _env("COPILOTO_MODO_PUBLICO", False)
+CONSULTAS_POR_SESION = _env("COPILOTO_CONSULTAS_POR_SESION", 5)
 # Aviso "parece de otra materia": el corpus es penal. Se avisa si la consulta no menciona ningún delito ni término del
 # proceso penal (lista en pipeline._RE_PENAL); sin él, las consultas civil, familiar y fuera de tema recibían
 # precedentes penales sin aviso (`robustez`, 20261113-115133_fb1f3fe). tests/test_robustez.py comprueba que avisa en
