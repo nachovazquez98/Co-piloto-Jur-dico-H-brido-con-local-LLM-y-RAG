@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import logging
 from typing import Iterator
+from urllib.parse import urlsplit
 
 import requests
 
@@ -23,6 +24,40 @@ logger = logging.getLogger(__name__)
 
 class LLMError(RuntimeError):
     pass
+
+
+class CuotaAgotada(LLMError):
+    """El proveedor rechaza la petición porque se agotó la cuota diaria gratuita (Workers AI: HTTP 429, código 3036)."""
+
+
+CUOTA_AGOTADA = ("Se agotó por hoy la cuota gratuita del modelo de lenguaje. Se renueva a las 00:00 UTC (18:00, hora "
+                 "del centro de México); mientras tanto pueden consultarse los ejemplos ya analizados.")
+
+
+def _detalle_error(r: requests.Response) -> str:
+    """Código y mensaje de error del cuerpo de la respuesta (formato OpenAI `error` o Cloudflare `errors`)."""
+    try:
+        cuerpo = r.json()
+    except ValueError:
+        return r.text[:300]
+    if isinstance(cuerpo, dict):
+        e = cuerpo.get("error") or (cuerpo.get("errors") or [None])[0]
+        if isinstance(e, dict):
+            return f"{e.get('code', '')} {e.get('message', '')}".strip()
+        if e:
+            return str(e)[:300]
+    return str(cuerpo)[:300]
+
+
+def _error_http(r: requests.Response) -> LLMError:
+    """Error de la API sin su URL (en Workers AI lleva el identificador de la cuenta)."""
+    detalle = _detalle_error(r)
+    if r.status_code == 429:
+        if "3036" in detalle or "daily free allocation" in detalle:
+            return CuotaAgotada(CUOTA_AGOTADA)
+        return LLMError("El servicio del modelo de lenguaje está saturado en este momento (HTTP 429). Intente de "
+                        "nuevo en unos minutos.")
+    return LLMError(f"La API del modelo respondió HTTP {r.status_code}: {detalle}")
 
 
 class LLMClient:
@@ -118,22 +153,30 @@ class OpenAICompatibleClient(LLMClient):
         }
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
+        if s.extra_json:
+            payload.update(json.loads(s.extra_json))
         try:
             with requests.post(self._url("/chat/completions"), json=payload, headers=self._headers(),
                                stream=True, timeout=s.timeout) as r:
-                r.raise_for_status()
+                if r.status_code >= 400:
+                    raise _error_http(r)
                 for line in r.iter_lines(decode_unicode=True):
                     if not line or not line.startswith("data:"):
                         continue
                     data = line[len("data:"):].strip()
                     if data == "[DONE]":
                         break
-                    choices = json.loads(data).get("choices") or [{}]
+                    chunk = json.loads(data)
+                    if chunk.get("error") or chunk.get("errors"):
+                        raise LLMError(f"La API del modelo devolvió un error: {chunk.get('error') or chunk['errors']}")
+                    choices = chunk.get("choices") or [{}]
                     token = choices[0].get("delta", {}).get("content")
                     if token:
                         yield token
         except requests.RequestException as e:
-            raise LLMError(f"Error llamando a la API en {s.base_url}: {e}") from e
+            # Sin la URL completa ni el texto de la excepción: ambos llevan la ruta con el identificador de la cuenta.
+            raise LLMError(f"No se pudo conectar con la API en {urlsplit(s.base_url).netloc} "
+                           f"({type(e).__name__}).") from e
 
     def list_models(self) -> list[str]:
         try:
@@ -144,10 +187,15 @@ class OpenAICompatibleClient(LLMClient):
             return []
 
     def health(self) -> tuple[bool, str]:
-        models = self.list_models()
-        if models:
+        try:
+            r = requests.get(self._url("/models"), headers=self._headers(), timeout=10)
+        except requests.RequestException:
+            return False, f"La API no responde en {urlsplit(self.settings.base_url).netloc}"
+        if r.ok:
             return True, f"API activa · {self.settings.model}"
-        return False, f"No se pudo listar modelos en {self.settings.base_url} (revisa URL y API key)"
+        if r.status_code == 405:  # el servidor no lista modelos por esta ruta (Workers AI)
+            return True, f"API configurada · {self.settings.model}"
+        return False, f"La API respondió HTTP {r.status_code} (revisa URL y API key)"
 
 
 PROVIDERS: dict[str, tuple[str, type[LLMClient]]] = {

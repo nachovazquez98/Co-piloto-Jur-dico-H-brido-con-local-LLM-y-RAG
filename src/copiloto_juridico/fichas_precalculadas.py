@@ -54,6 +54,10 @@ def versiones_aceptadas(settings: config.LLMSettings) -> set[str]:
     versiones = {version_ficha(settings)}
     if config.FICHAS_MODELO_RESPALDO:
         versiones.add(version_ficha(dataclasses.replace(settings, model=config.FICHAS_MODELO_RESPALDO)))
+    if config.FICHAS_MODELO_LOCAL:  # versión web: las de Ollama en local, con los mismos parámetros
+        local = dataclasses.replace(settings, provider="ollama")
+        for modelo in filter(None, (config.FICHAS_MODELO_LOCAL, config.FICHAS_MODELO_RESPALDO)):
+            versiones.add(version_ficha(dataclasses.replace(local, model=modelo)))
     return versiones
 
 

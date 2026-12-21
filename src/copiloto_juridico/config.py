@@ -194,6 +194,10 @@ FICHAS_PRECALCULADAS = _env("COPILOTO_FICHAS_PRECALCULADAS", FICHAS_PRECALCULADA
 # no hay, la de respaldo, en lugar de generarla durante la consulta. qwen2.5:7b: cabe en 8 GB y en `modelos`
 # (20261113-125326_fb1f3fe) tardó 18 s por ficha frente a 29 s, con JSON válido 20/20. Vacío = sin respaldo.
 FICHAS_MODELO_RESPALDO = _env("COPILOTO_FICHAS_MODELO_RESPALDO", "qwen2.5:7b") or None
+# Versión web: acepta también las fichas precalculadas en local con este modelo de Ollama (y con el de respaldo), las
+# evaluadas, aunque la app use otro proveedor; así el LLM remoto solo extrae los conceptos y redacta la síntesis.
+# Vacío = no (por omisión: la versión local).
+FICHAS_MODELO_LOCAL = _env("COPILOTO_FICHAS_MODELO_LOCAL", "") or None
 # QC_2: "determinista" (sin LLM: el delito de la ficha debe ser de una familia clasificada o de la etiqueta de la
 # sentencia; además se marcan sentido del fallo y artículos no encontrados) o "llm" (verificador LLM, línea base).
 QC2_MODO = _env("COPILOTO_QC2_MODO", "determinista")
@@ -251,6 +255,9 @@ class LLMSettings:
     timeout: int = _env("COPILOTO_LLM_TIMEOUT", 600)
     # Semilla del muestreo. Con temperatura 0 reduce (no elimina del todo, en GPU) la variación entre corridas.
     seed: int = _env("COPILOTO_LLM_SEED", 42)
+    # Campos adicionales del cuerpo de la petición (proveedor "openai"), en JSON. Gemma 4 en Workers AI razona antes
+    # de responder y gasta los tokens en ello; la versión web lo apaga: {"chat_template_kwargs": {"enable_thinking": false}}.
+    extra_json: str = _env("COPILOTO_LLM_EXTRA_JSON", "")
 
     @property
     def max_context_chars(self) -> int:
