@@ -1,0 +1,292 @@
+{
+  "comando": "fichas-diagnostico",
+  "fecha": "2026-12-21T22:43:01",
+  "commit": "452e692",
+  "sucio": false,
+  "semilla": 42,
+  "parametros": {
+    "version_ficha": "v11-9e84ac8f47"
+  },
+  "corpus_fingerprint": "77466c884916dd0e",
+  "modelo_embeddings": "intfloat/multilingual-e5-base",
+  "modelo_llm": "llama3.1:8b",
+  "modelo_llm_digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+  "semilla_llm": 42,
+  "borrador": false,
+  "advertencias": [
+    "Distinto de lo congelado: codigo, fichas_precalculadas, configuracion, prompt sintesis."
+  ],
+  "configuracion": {
+    "AVISO_OTRA_MATERIA": true,
+    "BUSQUEDA_DENSA": "chroma",
+    "CACHE_RESULTADOS": false,
+    "CATALOGO_PATH": "data/catalogo/catalogo_tipos_stj.csv",
+    "CHROMA_DIR": "data/chroma",
+    "CHUNK_OVERLAP_CHARS": 200,
+    "CHUNK_SIZE_CHARS": 1500,
+    "COLLECTION_NAME": "sentencias_judiciales",
+    "CONCEPTOS_CACHE_PATH": "evaluacion/cache/conceptos.json",
+    "CONCISION_WEIGHT": 0.05,
+    "CONSULTAS_PATH": "evaluacion/consultas_penal.jsonl",
+    "CONSULTAS_POR_SESION": 5,
+    "CORPUS_DIR": "data/corpus",
+    "COSINE_WEIGHT": 0.2,
+    "DATA_DIR": "data",
+    "EMBEDDING_BATCH_SIZE": 64,
+    "EMBEDDING_MEDIA_PRECISION": false,
+    "EMBEDDING_MODEL_NAME": "intfloat/multilingual-e5-base",
+    "ENRIQUECER_FAMILIAS": true,
+    "EVAL_BOOTSTRAP": 1000,
+    "EVAL_DIR": "evaluacion",
+    "EVAL_SEED": 42,
+    "FAILURE_KEYWORDS": [
+      "lo siento",
+      "no puedo",
+      "plantilla general",
+      "sin hechos",
+      "hechos extraídos que no",
+      "hipotética",
+      "asistencia legal",
+      "no proporcionar",
+      "información específica ni contexto",
+      "no tengo información",
+      "no puedo analizar"
+    ],
+    "FAMILIAS_CSV": "evaluacion/familias_penal.csv",
+    "FICHAS_MODELO_LOCAL": null,
+    "FICHAS_MODELO_RESPALDO": "qwen2.5:7b",
+    "FICHAS_PRECALCULADAS": true,
+    "FICHAS_PRECALCULADAS_PATH": "data/fichas/fichas-penal.parquet",
+    "FICHA_MODO": "json",
+    "INDICE_DIR": "data/indice",
+    "IRRELEVANT_TOKENS": [
+      "desmantelamiento",
+      "falsedad",
+      "informe",
+      "medica",
+      "medico",
+      "violacion"
+    ],
+    "IRRELEVANT_TOKENS_PENALTY_FACTOR": 0.7,
+    "JACCARD_WEIGHT": 0.4,
+    "JUECES_DIR": "evaluacion/jueces",
+    "JUEZ_EXACTITUD_MINIMA": 0.8,
+    "KEM_THRESHOLD_FOR_PENALTY": 0.6,
+    "KEM_WEIGHT": 0.0,
+    "MATERIAS_ACTIVAS": [
+      "penal"
+    ],
+    "MAX_CHUNKS_PENAL": 0,
+    "MAX_CHUNKS_PER_DOC": 12,
+    "MAX_SENTENCIAS_POR_TIPO": 30,
+    "MAX_TOKENS_FOR_PENALTY": 5,
+    "MAX_WORKERS_FASE_1": null,
+    "MODELOS_COMPARACION": [
+      "llama3.1:8b",
+      "qwen2.5:7b",
+      "gemma2:9b",
+      "mistral:7b"
+    ],
+    "MODELOS_JUECES": [
+      "gemma2:9b"
+    ],
+    "MODO_PUBLICO": false,
+    "MUESTRA_CONSULTAS": 0.5,
+    "MUESTRA_SENTENCIAS": 0.3,
+    "NIVEL_CLASIFICACION": "familia",
+    "NUM_CATEGORIAS_FILTRO": 3,
+    "ORDEN_CANDIDATOS": "familia_acto",
+    "PDF_FIXED_END_PAGES": 15,
+    "PDF_FIXED_START_PAGES": 10,
+    "PDF_MAX_PAGES_FULL_READ": 0,
+    "PDF_OCR": "auto",
+    "PDF_OCR_DPI": 300,
+    "PDF_OCR_MIN_CARACTERES": 30,
+    "PDF_TARGET_TOTAL_PAGES_SAMPLE": 40,
+    "PROMPT_CONCEPTOS_VERSION": "v11",
+    "PROMPT_PENAL_VERSION": "v11",
+    "PROMPT_QC1_VERSION": "v11",
+    "PROMPT_SINTESIS_VERSION": "v11",
+    "QC1_ACTIVO": false,
+    "QC1_CONTEXTO": "ficha",
+    "QC1_MAX_CHARS": 2500,
+    "QC2_MODO": "determinista",
+    "RAG_NUM_CHUNKS_TO_FETCH": 300,
+    "RAG_NUM_DOCS_TO_FETCH": 30,
+    "RAG_NUM_RESULTS_DESIRED": 3,
+    "RAW_PDF_DIR": "data/raw/pdfs",
+    "RERANKER": null,
+    "RERANKER_DISPOSITIVO": "auto",
+    "RESULTADOS_DIR": "evaluacion/resultados",
+    "ROOT_DIR": ".",
+    "RRF_K": 60,
+    "SENAL_SIN_PRECEDENTES": "kem_max",
+    "TOP_N_CANDIDATES_FINAL": 10,
+    "TOP_N_CANDIDATES_INITIAL": 20,
+    "UMBRAL_SIN_PRECEDENTES": null,
+    "USAR_LISTA_TOKENS_PENALIZADOS": false,
+    "VERIFICAR_CITAS": true,
+    "VOTE_WEIGHT": 0.35,
+    "LLM": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "num_ctx": 8192,
+      "seed": 42
+    }
+  },
+  "n_fichas": 2497,
+  "congelado": "a15b83c852281010",
+  "tablas": {
+    "Resumen": {
+      "descripcion": "Diagnóstico sin anotación: un desacuerdo o un artículo ausente no es necesariamente un error del LLM (las reglas también fallan y hay sentencias con páginas omitidas).",
+      "columnas": [
+        "indicador",
+        "valor"
+      ],
+      "diagnostico": true,
+      "filas": [
+        {
+          "indicador": "Fichas de esta versión",
+          "valor": "2497"
+        },
+        {
+          "indicador": "JSON inválido tras el reintento",
+          "valor": "2/2497 (0.1%)"
+        },
+        {
+          "indicador": "Necesitaron reintento (y quedaron válidas)",
+          "valor": "176/2495 (7.1%)"
+        },
+        {
+          "indicador": "Sentido leído por reglas (cobertura)",
+          "valor": "1965/2495 (78.8%)"
+        },
+        {
+          "indicador": "Sentido LLM = reglas (donde hay ambos)",
+          "valor": "1411/1965 (71.8%)"
+        },
+        {
+          "indicador": "Fichas con algún artículo no encontrado en la sentencia",
+          "valor": "39/2495 (1.6%)"
+        },
+        {
+          "indicador": "Artículos citados no encontrados en la sentencia",
+          "valor": "47/10405 (0.5%)"
+        },
+        {
+          "indicador": "Segundos por ficha (p50 / p95)",
+          "valor": "22 / 37"
+        }
+      ]
+    },
+    "Sentido del fallo: LLM (filas) vs. resolutivos por reglas (columnas)": {
+      "descripcion": "La diagonal son coincidencias.",
+      "columnas": [
+        "LLM \\ reglas",
+        "CONFIRMA",
+        "MODIFICA",
+        "REPONE",
+        "REVOCA"
+      ],
+      "diagnostico": true,
+      "filas": [
+        {
+          "LLM \\ reglas": "CONFIRMA",
+          "CONFIRMA": 960,
+          "MODIFICA": 107,
+          "REPONE": 97,
+          "REVOCA": 232
+        },
+        {
+          "LLM \\ reglas": "MODIFICA",
+          "CONFIRMA": 5,
+          "MODIFICA": 221,
+          "REPONE": 4,
+          "REVOCA": 2
+        },
+        {
+          "LLM \\ reglas": "REPONE",
+          "CONFIRMA": 1,
+          "MODIFICA": 0,
+          "REPONE": 56,
+          "REVOCA": 0
+        },
+        {
+          "LLM \\ reglas": "REVOCA",
+          "CONFIRMA": 1,
+          "MODIFICA": 3,
+          "REPONE": 102,
+          "REVOCA": 174
+        }
+      ]
+    },
+    "Dato no disponible por campo": {
+      "descripcion": "Listas: vacías. Un campo muy vacío es el primero a revisar al anotar (o el texto lo testó).",
+      "columnas": [
+        "campo",
+        "dato no disponible"
+      ],
+      "diagnostico": true,
+      "filas": [
+        {
+          "campo": "tribunal",
+          "dato no disponible": "0/2495 (0.0%)"
+        },
+        {
+          "campo": "fecha_resolucion",
+          "dato no disponible": "444/2495 (17.8%)"
+        },
+        {
+          "campo": "identificador",
+          "dato no disponible": "7/2495 (0.3%)"
+        },
+        {
+          "campo": "etapa_procesal",
+          "dato no disponible": "10/2495 (0.4%)"
+        },
+        {
+          "campo": "acto_impugnado",
+          "dato no disponible": "23/2495 (0.9%)"
+        },
+        {
+          "campo": "apelante",
+          "dato no disponible": "104/2495 (4.2%)"
+        },
+        {
+          "campo": "delitos",
+          "dato no disponible": "0/2495 (0.0%)"
+        },
+        {
+          "campo": "hechos_clave",
+          "dato no disponible": "2/2495 (0.1%)"
+        },
+        {
+          "campo": "decision",
+          "dato no disponible": "13/2495 (0.5%)"
+        },
+        {
+          "campo": "resumen",
+          "dato no disponible": "0/2495 (0.0%)"
+        },
+        {
+          "campo": "agravios",
+          "dato no disponible": "775/2495 (31.1%)"
+        },
+        {
+          "campo": "fundamento_legal",
+          "dato no disponible": "63/2495 (2.5%)"
+        },
+        {
+          "campo": "pruebas_decisivas",
+          "dato no disponible": "587/2495 (23.5%)"
+        },
+        {
+          "campo": "sentido_fallo = OTRO",
+          "dato no disponible": "0/2495 (0.0%)"
+        }
+      ]
+    }
+  }
+}
