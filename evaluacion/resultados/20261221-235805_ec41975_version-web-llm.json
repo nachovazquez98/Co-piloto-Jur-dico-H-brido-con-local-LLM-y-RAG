@@ -1,0 +1,372 @@
+{
+  "comando": "version-web-llm",
+  "fecha": "2026-12-21T23:58:05",
+  "commit": "ec41975",
+  "sucio": false,
+  "semilla": 42,
+  "parametros": {
+    "particion": "desarrollo",
+    "completa": false
+  },
+  "corpus_fingerprint": "77466c884916dd0e",
+  "modelo_embeddings": "intfloat/multilingual-e5-base",
+  "modelo_llm": "@cf/google/gemma-4-26b-a4b-it",
+  "modelo_llm_digest": null,
+  "semilla_llm": 42,
+  "borrador": false,
+  "advertencias": [
+    "Distinto de lo congelado: codigo, fichas_precalculadas, configuracion, modelo, digest_modelo, prompt sintesis.",
+    "Consultas validadas automáticamente (comprobaciones de la guía + jueces LLM): 42; descartadas: 63 (A004, A006, A012, A016, A022, A026, A029, A031, A035, A037...).",
+    "24 pares (consulta, precedente mostrado) sin juicio cuentan como no relevantes. Para juzgarlos: `jueces --ampliar-desde <este resultado .json>`, los jueces (`jueces --modelo ... --tareas relevancia`), `referencias` y repetir este experimento."
+  ],
+  "configuracion": {
+    "AVISO_OTRA_MATERIA": true,
+    "BUSQUEDA_DENSA": "numpy",
+    "CACHE_RESULTADOS": false,
+    "CATALOGO_PATH": "data/catalogo/catalogo_tipos_stj.csv",
+    "CHROMA_DIR": "data/chroma",
+    "CHUNK_OVERLAP_CHARS": 200,
+    "CHUNK_SIZE_CHARS": 1500,
+    "COLLECTION_NAME": "sentencias_judiciales",
+    "CONCEPTOS_CACHE_PATH": "evaluacion/cache/conceptos.json",
+    "CONCISION_WEIGHT": 0.05,
+    "CONSULTAS_PATH": "evaluacion/consultas_penal.jsonl",
+    "CONSULTAS_POR_SESION": 5,
+    "CORPUS_DIR": "data/corpus",
+    "COSINE_WEIGHT": 0.2,
+    "DATA_DIR": "data",
+    "EMBEDDING_BATCH_SIZE": 64,
+    "EMBEDDING_MEDIA_PRECISION": true,
+    "EMBEDDING_MODEL_NAME": "intfloat/multilingual-e5-base",
+    "ENRIQUECER_FAMILIAS": true,
+    "EVAL_BOOTSTRAP": 1000,
+    "EVAL_DIR": "evaluacion",
+    "EVAL_SEED": 42,
+    "FAILURE_KEYWORDS": [
+      "lo siento",
+      "no puedo",
+      "plantilla general",
+      "sin hechos",
+      "hechos extraídos que no",
+      "hipotética",
+      "asistencia legal",
+      "no proporcionar",
+      "información específica ni contexto",
+      "no tengo información",
+      "no puedo analizar"
+    ],
+    "FAMILIAS_CSV": "evaluacion/familias_penal.csv",
+    "FICHAS_MODELO_LOCAL": "llama3.1:8b",
+    "FICHAS_MODELO_RESPALDO": "qwen2.5:7b",
+    "FICHAS_PRECALCULADAS": true,
+    "FICHAS_PRECALCULADAS_PATH": "data/fichas/fichas-penal.parquet",
+    "FICHA_MODO": "json",
+    "INDICE_DIR": "data/indice",
+    "IRRELEVANT_TOKENS": [
+      "desmantelamiento",
+      "falsedad",
+      "informe",
+      "medica",
+      "medico",
+      "violacion"
+    ],
+    "IRRELEVANT_TOKENS_PENALTY_FACTOR": 0.7,
+    "JACCARD_WEIGHT": 0.4,
+    "JUECES_DIR": "evaluacion/jueces",
+    "JUEZ_EXACTITUD_MINIMA": 0.8,
+    "KEM_THRESHOLD_FOR_PENALTY": 0.6,
+    "KEM_WEIGHT": 0.0,
+    "MATERIAS_ACTIVAS": [
+      "penal"
+    ],
+    "MAX_CHUNKS_PENAL": 0,
+    "MAX_CHUNKS_PER_DOC": 12,
+    "MAX_SENTENCIAS_POR_TIPO": 30,
+    "MAX_TOKENS_FOR_PENALTY": 5,
+    "MAX_WORKERS_FASE_1": null,
+    "MODELOS_COMPARACION": [
+      "llama3.1:8b",
+      "qwen2.5:7b",
+      "gemma2:9b",
+      "mistral:7b"
+    ],
+    "MODELOS_JUECES": [
+      "gemma2:9b"
+    ],
+    "MODO_PUBLICO": false,
+    "MUESTRA_CONSULTAS": 0.5,
+    "MUESTRA_SENTENCIAS": 0.3,
+    "NIVEL_CLASIFICACION": "familia",
+    "NUM_CATEGORIAS_FILTRO": 3,
+    "ORDEN_CANDIDATOS": "familia_acto",
+    "PDF_FIXED_END_PAGES": 15,
+    "PDF_FIXED_START_PAGES": 10,
+    "PDF_MAX_PAGES_FULL_READ": 0,
+    "PDF_OCR": "auto",
+    "PDF_OCR_DPI": 300,
+    "PDF_OCR_MIN_CARACTERES": 30,
+    "PDF_TARGET_TOTAL_PAGES_SAMPLE": 40,
+    "PROMPT_CONCEPTOS_VERSION": "v11",
+    "PROMPT_PENAL_VERSION": "v11",
+    "PROMPT_QC1_VERSION": "v11",
+    "PROMPT_SINTESIS_VERSION": "v11",
+    "QC1_ACTIVO": false,
+    "QC1_CONTEXTO": "ficha",
+    "QC1_MAX_CHARS": 2500,
+    "QC2_MODO": "determinista",
+    "RAG_NUM_CHUNKS_TO_FETCH": 300,
+    "RAG_NUM_DOCS_TO_FETCH": 30,
+    "RAG_NUM_RESULTS_DESIRED": 3,
+    "RAW_PDF_DIR": "data/raw/pdfs",
+    "RERANKER": null,
+    "RERANKER_DISPOSITIVO": "auto",
+    "RESULTADOS_DIR": "evaluacion/resultados",
+    "ROOT_DIR": ".",
+    "RRF_K": 60,
+    "SENAL_SIN_PRECEDENTES": "kem_max",
+    "TOP_N_CANDIDATES_FINAL": 10,
+    "TOP_N_CANDIDATES_INITIAL": 20,
+    "UMBRAL_SIN_PRECEDENTES": null,
+    "USAR_LISTA_TOKENS_PENALIZADOS": false,
+    "VERIFICAR_CITAS": true,
+    "VOTE_WEIGHT": 0.35,
+    "LLM": {
+      "provider": "openai",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "num_ctx": 8192,
+      "seed": 42
+    }
+  },
+  "n_consultas": 42,
+  "nivel_clasificacion": "familia",
+  "prompt_conceptos": "v11",
+  "materias_activas": [
+    "penal"
+  ],
+  "fuente_juicios": "referencia automática (mismo delito por la categoría del STJ; mismo problema procesal por mayoría de las reglas y el juez LLM)",
+  "congelado": "a15b83c852281010",
+  "pares_sin_juicio": [
+    [
+      "A003",
+      "2023-08-10-105916_penal_corrupcion-de-menores-y-otro.pdf"
+    ],
+    [
+      "A003",
+      "2025-04-08-132313_penal_abandono-de-familiares.pdf"
+    ],
+    [
+      "A003",
+      "2025-07-15-134339_penal_abandono-de-familiares.pdf"
+    ],
+    [
+      "A003",
+      "2025-09-12-123209_penal_abandono-de-familiares.pdf"
+    ],
+    [
+      "A013",
+      "2022-01-17-144431_penal_homicidio-simple-intencional-y-lesiones-simples.pdf"
+    ],
+    [
+      "A021",
+      "2025-07-11-120908_penal_contra-la-salud-en-su-modalidad-de-narcomenudeo.pdf"
+    ],
+    [
+      "A021",
+      "2026-07-08-124039_penal_contra-la-salud-en-su-modalidad-de-narcomenudeo-con-fines-de-comercio.pdf"
+    ],
+    [
+      "A021",
+      "2026-09-10-122619_penal_contra-la-salud-en-su-modalidad-de-narcomenudeo.pdf"
+    ],
+    [
+      "A032",
+      "2025-12-03-112244_penal_lesiones-calificadas.pdf"
+    ],
+    [
+      "A069",
+      "2023-09-14-105455_penal_violencia-intrafamiliar-equiparada-y-abuso-sexual-infantil-agravado.pdf"
+    ],
+    [
+      "A069",
+      "2025-10-31-174605_penal_violencia-intrafamiliar.pdf"
+    ],
+    [
+      "A079",
+      "2025-12-29-152618_penal_secuestro.pdf"
+    ],
+    [
+      "A095",
+      "2025-07-08-143856_penal_fraude-generico.pdf"
+    ],
+    [
+      "A095",
+      "2026-01-29-115916_penal_violacion-de-deposito.pdf"
+    ],
+    [
+      "A121",
+      "2022-06-24-123634_penal_abandono-de-familiares-y-otro.pdf"
+    ],
+    [
+      "A121",
+      "2025-04-08-132313_penal_abandono-de-familiares.pdf"
+    ],
+    [
+      "A121",
+      "2025-10-06-114630_penal_abandono-de-familiares.pdf"
+    ],
+    [
+      "A128",
+      "2024-11-15-104659_penal_fraude-generico-y-fraude-especifico.pdf"
+    ],
+    [
+      "A128",
+      "2025-10-01-123614_penal_administracion-fraudulenta.pdf"
+    ],
+    [
+      "A131",
+      "2025-05-29-122040_penal_disparo-de-arma-de-fuego-sobre-persona-y-abuso-sexual-infantil-agravado.pdf"
+    ],
+    [
+      "A146",
+      "2025-09-10-142121_penal_fraude.pdf"
+    ],
+    [
+      "A146",
+      "2025-10-27-134505_penal_abuso-de-confianza.pdf"
+    ],
+    [
+      "A191",
+      "2024-06-24-093707_penal_lesiones-a-titulo-de-culpa-y-dano-en-las-cosas-a-titulo-de-culpa.pdf"
+    ],
+    [
+      "A197",
+      "2025-03-27-145356_penal_peculado.pdf"
+    ]
+  ],
+  "tablas": {
+    "La app completa con el LLM local y con el de la versión web": {
+      "descripcion": "Consultas validadas de la partición sin «sin respuesta» (muestra estable); búsqueda densa numpy, media precisión True; mismas fichas precalculadas. P@3 y nDCG@3 solo en consultas con juicios (referencia: referencia automática (mismo delito por la categoría del STJ; mismo problema procesal por mayoría de las reglas y el juez LLM)).",
+      "columnas": [
+        "variante",
+        "consultas",
+        "con resultado",
+        "P@3",
+        "nDCG@3",
+        "afirmaciones con cita válida",
+        "síntesis con pronóstico",
+        "llamadas al LLM por consulta",
+        "precedentes sin juicio",
+        "errores"
+      ],
+      "diagnostico": false,
+      "filas": [
+        {
+          "variante": "local (llama3.1:8b)",
+          "consultas": 39,
+          "con resultado": 39,
+          "P@3": 0.368,
+          "nDCG@3": 0.397,
+          "afirmaciones con cita válida": 0.683,
+          "síntesis con pronóstico": 0,
+          "llamadas al LLM por consulta": 2.0,
+          "precedentes sin juicio": "7/117",
+          "errores": 0
+        },
+        {
+          "variante": "web (Gemma 4)",
+          "consultas": 39,
+          "con resultado": 39,
+          "P@3": 0.299,
+          "nDCG@3": 0.321,
+          "afirmaciones con cita válida": 0.796,
+          "síntesis con pronóstico": 0,
+          "llamadas al LLM por consulta": 2.0,
+          "precedentes sin juicio": "21/117",
+          "errores": 0
+        }
+      ]
+    },
+    "Comparaciones pareadas": {
+      "descripcion": "Mismas consultas; IC 95 % por bootstrap pareado.",
+      "columnas": [
+        "métrica",
+        "consultas",
+        "diferencia (web − local)",
+        "significativa"
+      ],
+      "diagnostico": false,
+      "filas": [
+        {
+          "métrica": "P@3",
+          "consultas": 39,
+          "diferencia (web − local)": "-0.068 [-0.171, +0.009]",
+          "significativa": "no"
+        },
+        {
+          "métrica": "nDCG@3",
+          "consultas": 39,
+          "diferencia (web − local)": "-0.077 [-0.174, +0.002]",
+          "significativa": "no"
+        },
+        {
+          "métrica": "afirmaciones con cita válida",
+          "consultas": 39,
+          "diferencia (web − local)": "+0.113 [-0.008, +0.225]",
+          "significativa": "no"
+        }
+      ]
+    },
+    "Conceptos clave": {
+      "descripcion": "Consultas en que ambos LLM extraen exactamente los mismos conceptos, y ejemplos de las primeras consultas.",
+      "columnas": [
+        "consultas",
+        "mismos conceptos"
+      ],
+      "diagnostico": false,
+      "filas": [
+        {
+          "consultas": 39,
+          "mismos conceptos": 0
+        }
+      ]
+    },
+    "Ejemplos de conceptos": {
+      "descripcion": "Las cinco primeras consultas de la muestra.",
+      "columnas": [
+        "consulta",
+        "local (llama3.1:8b)",
+        "web (Gemma 4)"
+      ],
+      "diagnostico": true,
+      "filas": [
+        {
+          "consulta": "A001",
+          "local (llama3.1:8b)": "Abandono de menores, Vinculación a proceso.",
+          "web (Gemma 4)": "abandono de menores, incompetencia, apelación"
+        },
+        {
+          "consulta": "A003",
+          "local (llama3.1:8b)": "Dejadez a menores, resistencia a la autoridad, apelación contra sobreseimiento.",
+          "web (Gemma 4)": "abandono de menores, resistencia de particulares, apelación de sobreseimiento"
+        },
+        {
+          "consulta": "A010",
+          "local (llama3.1:8b)": "Coacción, Apelación, Legalidad de las actuaciones en proceso.",
+          "web (Gemma 4)": "extorsión, apelación, legalidad de las actuaciones"
+        },
+        {
+          "consulta": "A013",
+          "local (llama3.1:8b)": "Prescripción de la causa penal, detención ilegal, recurso de apelación.",
+          "web (Gemma 4)": "portación de arma de fuego, apelación, prescripción de la acción penal"
+        },
+        {
+          "consulta": "A015",
+          "local (llama3.1:8b)": "Homicidio, Apelación, Medidas cautelares.",
+          "web (Gemma 4)": "portación de arma de uso exclusivo del ejército, apelación de medidas cautelares"
+        }
+      ]
+    }
+  }
+}
