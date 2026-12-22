@@ -1,7 +1,8 @@
 """Co-piloto Jurídico — interfaz web (Streamlit). Rama web: versión en línea gratuita (Streamlit Community Cloud).
 
-Los ejemplos se muestran ya analizados en local (data/demo/, `python app/exportar_demo.py`); una descripción propia se
-analiza con el modelo de lenguaje remoto (Cloudflare Workers AI). La configuración está en app/arranque.py.
+Los ejemplos se muestran ya analizados con la misma configuración (data/demo/, `python app/exportar_demo.py`); una
+descripción propia se analiza con el modelo de lenguaje remoto (Cloudflare Workers AI). La configuración está en
+app/arranque.py.
 
 Ejecutar desde la raíz del repositorio:
     streamlit run app/Copiloto.py
@@ -30,21 +31,21 @@ from copiloto_juridico.pipeline import PASOS, Copiloto, Opciones, Resultado, fam
 
 st.set_page_config(page_title="Co-piloto Jurídico", page_icon="⚖️", layout="wide")
 
-from ui_common import OPCIONES_POR_OMISION, get_clasificador, get_store, inject_css, sidebar_configuracion  # noqa: E402
+from ui_common import (DESCARGA_PDF, OPCIONES_POR_OMISION, PORTAL_STJ, REPOSITORIO, get_clasificador,  # noqa: E402
+                       get_store, inject_css, sidebar_configuracion, zip_de_pdf)
 
-REPOSITORIO = "https://github.com/nachovazquez98/Co-piloto-Jur-dico-H-brido-con-local-LLM-y-RAG"
 DEMO_DIR = arranque.RAIZ / "data" / "demo"
 
 inject_css()
 settings, opciones = sidebar_configuracion()
 if config.MODO_PUBLICO:
     st.sidebar.info(
-        "**Versión en línea de acceso gratuito.** Los ejemplos se presentan ya analizados con `llama3.1:8b` en un "
-        "equipo local, que es el sistema evaluado. Las descripciones propias se analizan con el modelo Gemma 4 en "
-        "Cloudflare Workers AI: el texto se transmite a Cloudflare, que declara no utilizarlo para entrenar modelos "
-        "ni conservarlo. **Se recomienda no incluir nombres ni datos personales.** Dado que la cuota gratuita del "
-        f"modelo es compartida, cada sesión admite {config.CONSULTAS_POR_SESION} análisis. La aplicación completa, "
-        f"que ejecuta el modelo en el propio equipo, se encuentra en el [repositorio]({REPOSITORIO}).")
+        "**Versión en línea de acceso gratuito.** Los análisis se realizan con el modelo Gemma 4 en Cloudflare "
+        "Workers AI; los ejemplos se presentan ya analizados con la misma configuración. El texto de una descripción "
+        "propia se transmite a Cloudflare, que declara no utilizarlo para entrenar modelos ni conservarlo. **Se "
+        "recomienda no incluir nombres ni datos personales.** Dado que la cuota gratuita del modelo es compartida, "
+        f"cada sesión admite {config.CONSULTAS_POR_SESION} análisis. La aplicación completa, que ejecuta el modelo "
+        f"`llama3.1:8b` en el propio equipo, se encuentra en el [repositorio]({REPOSITORIO}).")
 store = get_store()
 clasificador = get_clasificador()
 
@@ -52,8 +53,9 @@ st.title("⚖️ Co-piloto Jurídico")
 st.markdown("Recuperación y análisis de precedentes de las Salas Penales del Supremo Tribunal de Justicia del Estado "
             "de Jalisco en el recurso de apelación, para dos perfiles de usuario: el abogado (defensor o asesor "
             "jurídico de la víctima) y el tribunal de alzada. El sistema localiza las "
-            "resoluciones más afines a la descripción del caso y elabora una ficha de cada una. La página **Cómo "
-            "funciona** expone el método.")
+            "resoluciones más afines a la descripción del caso y elabora una ficha de cada una. La **Guía jurídica** "
+            "expone el uso del sistema y la interpretación de sus resultados; la **Documentación técnica**, su "
+            "arquitectura y su evaluación.")
 
 # --- Consulta ---
 ESCRIBIR = "Redactar una consulta propia"
@@ -238,19 +240,25 @@ def tarjeta(p) -> None:
                 for f in t["fundamento"]))
         for v in t["verificar"]:
             st.caption(f"Verificar: {v}")
+        archivo_zip = zip_de_pdf().get(t["documento"])
+        st.caption(f"Resolución original: en el [portal del STJ]({PORTAL_STJ}), por materia penal, delito y fecha de "
+                   f"publicación ({t['fecha']})" + (f"; o en la copia del repositorio, dentro de [{archivo_zip}]"
+                   f"({DESCARGA_PDF}{archivo_zip}), con el nombre de archivo del encabezado." if archivo_zip else "."))
         with st.expander("Ficha completa"):
             st.markdown(p.informe)
 
 
 res: Resultado | None = st.session_state.get("resultado")
 if res:
-    if st.session_state.get("guardado_el"):
-        st.caption(f"Resultado guardado el {st.session_state['guardado_el'].replace('T', ' ')}" + (
-            f", elaborado con `{res.modelo}` en un equipo local." if config.MODO_PUBLICO else ""))
-    elif config.MODO_PUBLICO:
-        st.caption(f"Conceptos y síntesis elaborados con `{res.modelo.rsplit('/', 1)[-1]}` (Cloudflare Workers AI). "
-                   "Fichas precalculadas en un equipo local con el procedimiento de la evaluación; el registro "
-                   "indica el modelo con que se elaboró cada una.")
+    guardado_el = st.session_state.get("guardado_el")
+    if config.MODO_PUBLICO:
+        origen = "Cloudflare Workers AI" if res.modelo.startswith("@cf/") else "equipo local"
+        st.caption((f"Ejemplo analizado previamente el {guardado_el.replace('T', ' ')}. " if guardado_el else "")
+                   + f"Conceptos y síntesis elaborados con `{res.modelo.rsplit('/', 1)[-1]}` ({origen}). Fichas "
+                   "precalculadas en un equipo local con el procedimiento de la evaluación; el registro indica el "
+                   "modelo con que se elaboró cada una.")
+    elif guardado_el:
+        st.caption(f"Resultado guardado el {guardado_el.replace('T', ' ')}")
     st.subheader("Síntesis")
     if res.aviso_cobertura:
         st.warning(res.aviso_cobertura)

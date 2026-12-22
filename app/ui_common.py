@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import logging
 
 import streamlit as st
@@ -12,6 +13,22 @@ from copiloto_juridico.llm import PROVIDER_DEFAULT_URLS, PROVIDERS, get_client
 from copiloto_juridico.vectorstore import SentenciasStore
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+REPOSITORIO = "https://github.com/nachovazquez98/Co-piloto-Jur-dico-H-brido-con-local-LLM-y-RAG"
+PORTAL_STJ = "https://publicacionsentencias.stjjalisco.gob.mx/sentencias"
+VERSION_PDF = f"{REPOSITORIO}/releases/tag/v11.2"           # los PDF del corpus, en 15 ZIP
+DESCARGA_PDF = f"{REPOSITORIO}/releases/download/v11.2/"
+PDFS_EN_ZIP = config.ROOT_DIR / "descarga_datos" / "pdfs_v11.2.csv"  # archivo de la sentencia -> ZIP que lo contiene
+
+
+@st.cache_data(show_spinner=False)
+def zip_de_pdf() -> dict[str, str]:
+    """Nombre del PDF de cada sentencia -> ZIP de la versión v11.2 que lo contiene (vacío si falta la tabla)."""
+    try:
+        with open(PDFS_EN_ZIP, encoding="utf-8", newline="") as f:
+            return {fila["id"]: fila["zip"] for fila in csv.DictReader(f)}
+    except OSError:
+        return {}
 
 CSS = """
 <style>
