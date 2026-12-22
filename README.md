@@ -36,12 +36,17 @@ híbrida (embeddings + BM25), un LLM local y una interfaz web.**
 > | Evaluación en desarrollo (39 consultas, bootstrap pareado) | Resultado |
 > |---|---|
 > | Búsqueda exacta y media precisión frente a ChromaDB ([`version-web`](evaluacion/resultados/20261220-225342_c93b0a5_version-web.md)) | P@3 +0.017 [−0.034, +0.077]; nDCG@5 −0.008 [−0.059, +0.054]; sin diferencia significativa |
-> | Gemma 4 frente a llama3.1:8b, con las mismas fichas y la misma base ([`version-web-llm`](evaluacion/resultados/20261221-224806_c98105b_version-web-llm.md)) | Afirmaciones de la síntesis con cita válida 0.796 frente a 0.683: +0.113 [−0.008, +0.225]; P@3 −0.068 [−0.171, +0.009]; nDCG@3 −0.077 [−0.174, +0.002]; ninguna diferencia es significativa y ninguna síntesis pronostica |
+> | Gemma 4 frente a llama3.1:8b, con las mismas fichas y la misma base ([`version-web-llm`](evaluacion/resultados/20261222-004222_ec41975_version-web-llm.md)) | P@3 −0.009 [−0.051, +0.026]; nDCG@3 −0.005 [−0.048, +0.036]; afirmaciones de la síntesis con cita válida 0.796 frente a 0.683: +0.113 [−0.008, +0.225]; ninguna diferencia es significativa y ninguna síntesis pronostica |
 > | Robustez, 8 consultas difíciles ([`robustez`](evaluacion/resultados/20261221-224939_c98105b_robustez.md)) | Igual que con llama3.1:8b: avisa en los 3 casos ajenos a la materia penal y no pronostica, tampoco ante instrucciones incluidas en el texto |
 >
-> La recuperación con Gemma 4 tiende a ser menor, aunque sin diferencia significativa: sus conceptos clave difieren
-> de los de llama3.1:8b en las 39 consultas. Ajustar a Gemma 4 el prompt de conceptos es la siguiente mejora de esta
-> versión.
+> Los conceptos clave de Gemma 4 difieren de los de llama3.1:8b en las 39 consultas, pero la recuperación casi no
+> cambia. Una primera medición le atribuía una diferencia de −0.068 en P@3: 21 de sus 117 precedentes no tenían
+> juicio en la referencia, armada con los resultados de llama3.1:8b, y contaban como no relevantes, entre ellos
+> sentencias del delito correcto. El experimento informa ahora los precedentes sin juicio de cada variante y
+> `jueces --ampliar-desde` los incorpora a la referencia con las mismas reglas
+> ([antes](evaluacion/resultados/20261221-235805_ec41975_version-web-llm.md),
+> [referencia](evaluacion/resultados/20261222-004106_ec41975_referencias.md)). Sin una diferencia que corregir, no
+> se ajustó el prompt de conceptos para Gemma 4.
 >
 > **Publicación.** (1) En Cloudflare, con una cuenta gratuita, se crea en el panel de Workers AI un token de API con
 > permiso de Workers AI y se copia el identificador de la cuenta. (2) En [share.streamlit.io](https://share.streamlit.io),

@@ -21,6 +21,8 @@ cambia.
   ejemplos; unos 270 análisis diarios).
 - Experimentos `version-web` (búsqueda y precisión) y `version-web-llm` (Gemma 4 frente a llama3.1:8b), con sus
   resultados en desarrollo y la robustez con Gemma 4.
+- `version-web-llm` informa los precedentes mostrados sin juicio de cada variante y guarda los pares;
+  `jueces --ampliar-desde <resultado>` los agrega al agrupamiento de la referencia.
 
 ### Cambiado
 - Fichas precalculadas de esta rama regeneradas con `fichas-batch` (`llama3.1:8b` y, como respaldo, `qwen2.5:7b`):
@@ -28,6 +30,9 @@ cambia.
   consulta.
 
 ### Corregido
+- Comparación de Gemma 4 con llama3.1:8b: la referencia no juzgaba 21 de los 117 precedentes de Gemma 4, que contaban
+  como no relevantes. Con los 24 pares faltantes juzgados, la diferencia en P@3 pasa de −0.068 a −0.009 y deja de
+  sugerir una recuperación menor.
 - El streaming de las APIs compatibles con OpenAI se lee siempre en UTF-8: sin `charset`, `requests` suponía
   ISO-8859-1 y los acentos llegaban alterados.
 - Errores de la API sin su URL (en Workers AI contiene el identificador de la cuenta) y mensaje propio para la cuota
