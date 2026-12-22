@@ -46,8 +46,7 @@ st.markdown("""
 2. **Delito (opcional).** El sistema sugiere los delitos que deduce de la descripción. La sugerencia es una
    orientación: puede aceptarse, modificarse, seleccionar varios o dejar el campo vacío para que el sistema lo
    determine. Si la selección difiere de lo que indican los hechos, el sistema lo advierte.
-3. **Buscar precedentes.** El avance se muestra en cinco pasos; con fichas precalculadas, el análisis tarda
-   alrededor de medio minuto.
+3. **Buscar precedentes.** El avance se muestra en cinco pasos. {TIEMPO}
 4. **Síntesis.** Indica qué parte favoreció cada precedente y qué argumentos acogió o
    desestimó la Sala, con la cita de cada precedente ([P1], [P2]…).
 5. **Tarjetas de precedentes.** Cada una contiene la ficha de la resolución. La leyenda **verificar** indica que un
@@ -55,7 +54,8 @@ st.markdown("""
    citado que no aparece en la sentencia): consulte la resolución original antes de citarla.
 6. **Informe.** Puede descargarse en Markdown. En *Detalles técnicos* se muestran la clasificación, los puntajes y
    el registro completo del análisis.
-""")
+""".replace("{TIEMPO}", "Los ejemplos se presentan ya analizados con la configuración de esta versión."
+            if config.MODO_PUBLICO else "Con fichas precalculadas, el análisis tarda alrededor de medio minuto."))
 
 st.header("Flujo del análisis")
 for n, (clave, titulo) in enumerate(PASOS, 1):
@@ -69,14 +69,14 @@ for titulo, texto in FUNDAMENTOS.items():
 st.header("Los tres límites de tamaño")
 st.table(pd.DataFrame([
     {"Límite": "Modelo de embeddings", "Valor": "512 tokens",
-     "Cómo se maneja": f"Cada sentencia se divide en fragmentos de {config.CHUNK_SIZE_CHARS:,} caracteres (≈ 400 "
-                       "tokens); las sentencias penales se indexan completas."},
-    {"Límite": "Ventana del LLM", "Valor": f"{llm.num_ctx:,} tokens",
-     "Cómo se maneja": f"Caben ≈ {llm.max_context_chars:,} caracteres. Si la sentencia no cabe se recorta, no se "
-                       "resume: inicio, la parte donde la Sala analiza los agravios y los resolutivos."},
+     "Tratamiento": f"Cada sentencia se divide en fragmentos de {config.CHUNK_SIZE_CHARS:,} caracteres (≈ 400 "
+                    "tokens); las sentencias penales se indexan completas."},
+    {"Límite": "Ventana de contexto del modelo que elabora las fichas", "Valor": f"{llm.num_ctx:,} tokens",
+     "Tratamiento": f"Admite ≈ {llm.max_context_chars:,} caracteres. La sentencia que excede ese límite no se "
+                    "resume: se envían el inicio, el estudio de los agravios y los puntos resolutivos."},
     {"Límite": "PDF", "Valor": "sin límite",
-     "Cómo se maneja": "Se leen todas las páginas. Parte del corpus actual se procesó antes con muestreo de "
-                       "páginas; esas sentencias lo indican en el texto ('páginas omitidas')."},
+     "Tratamiento": "Se leen todas las páginas. Una parte del corpus se procesó con anterioridad mediante muestreo "
+                    "de páginas; esas sentencias lo indican en su texto («páginas omitidas»)."},
 ]).set_index("Límite"))
 
 st.header("Glosario")
@@ -110,13 +110,14 @@ st.header("Limitaciones")
 st.markdown("""
 - La referencia de la evaluación proviene del tribunal (su categoría) y del texto de la resolución, no del juicio de
   un experto sobre la utilidad de cada precedente.
-- Algunos tipos penales cuentan con pocas resoluciones; cuando ningún precedente corresponde al delito detectado,
-  el sistema lo advierte.
-- Una sentencia extensa no cabe completa en la ventana del modelo: se envían el inicio, el estudio de los agravios
-  y los puntos resolutivos.
+- Algunos tipos penales cuentan con escasas resoluciones; cuando ningún precedente corresponde al delito
+  detectado, el sistema lo advierte.
+- Cuando una sentencia excede la ventana de contexto del modelo, solo se envían el inicio, el estudio de los
+  agravios y los puntos resolutivos.
 - Las fichas las genera un modelo de lenguaje y pueden contener errores; por ello se verifican contra el texto y se
   señalan las discrepancias.
-- Los documentos escaneados sin capa de texto no se aprovechan (no se aplica OCR).
+- Los documentos digitalizados sin capa de texto no se procesan (no se aplica reconocimiento óptico de
+  caracteres).
 """)
 
 st.divider()

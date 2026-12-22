@@ -46,7 +46,7 @@ def inject_css() -> None:
     st.markdown(CSS, unsafe_allow_html=True)
 
 
-@st.cache_resource(show_spinner="Preparando la base de sentencias (solo la primera vez tarda ~1 minuto)...")
+@st.cache_resource(show_spinner="Preparando la base de sentencias (la primera carga es más lenta)...")
 def get_store() -> SentenciasStore:
     return SentenciasStore()
 
@@ -66,8 +66,9 @@ def _listar_modelos(provider: str, base_url: str, api_key: str) -> list[str]:
 def _opciones() -> dict:
     return {
         "num_precedentes": st.slider("Precedentes a analizar", 1, 5, config.RAG_NUM_RESULTS_DESIRED),
-        "qc_relevancia": st.toggle("QC_1: verificar con el modelo que el documento sirva como precedente "
-                                   "(más lento; no cambió los precedentes mostrados en la evaluación)",
+        "qc_relevancia": st.toggle("QC_1: verificación, por el modelo, de la pertinencia de cada "
+                                   "documento como precedente (incrementa el tiempo de análisis; en la "
+                                   "evaluación no modificó los precedentes mostrados)",
                                    value=config.QC1_ACTIVO),
         "qc_post_reporte": st.toggle("QC_2: verificar la ficha", value=True),
     }

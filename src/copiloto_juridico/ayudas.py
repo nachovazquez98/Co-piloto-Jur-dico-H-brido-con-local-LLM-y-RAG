@@ -6,25 +6,30 @@ Se centralizan aquí para que la pantalla principal y "Cómo funciona" usen exac
 from . import config
 
 AYUDA = {
-    "similitud": ("Coseno entre la consulta y el fragmento más parecido de la sentencia; con este modelo casi todo "
-                  "cae entre 0.75 y 0.90: sirve para ordenar, no es un porcentaje."),
-    "rrf": (f"Posición combinada en la búsqueda semántica y la léxica (BM25); máximo {2 / config.RRF_K:.3f} = primero "
-            "en ambas. No es una probabilidad."),
-    "score_hibrido": "Puntaje para ordenar las categorías dentro de esta consulta; no es una probabilidad.",
-    "coseno": "Parecido entre la consulta y el nombre de la categoría (embeddings).",
-    "jaccard": "Palabras en común entre los conceptos clave y el nombre de la categoría, sobre el total de palabras.",
-    "voto": "Cuánto aparecen sentencias de esa categoría entre las recuperadas (1 = la más representada).",
+    "similitud": ("Coseno entre la consulta y el fragmento más semejante de la sentencia. Con este modelo, los "
+                  "valores se concentran entre 0.75 y 0.90: sirven para ordenar los resultados y no expresan un "
+                  "porcentaje."),
+    "rrf": (f"Posición combinada en la búsqueda semántica y en la literal (BM25); el valor máximo, "
+            f"{2 / config.RRF_K:.3f}, corresponde al primer lugar en ambas. No expresa una probabilidad."),
+    "score_hibrido": "Puntaje que ordena las categorías dentro de esta consulta; no expresa una probabilidad.",
+    "coseno": "Similitud semántica entre la consulta y el nombre de la categoría (embeddings).",
+    "jaccard": ("Proporción de palabras que comparten los conceptos clave y el nombre de la categoría, respecto del "
+                "total de palabras distintas de ambos."),
+    "voto": "Presencia relativa de sentencias de esa categoría entre las recuperadas (1 = la más representada).",
     "fuente": ("Filtro estricto: sentencia de los delitos seleccionados o, sin selección, de una de las 3 familias "
-               "detectadas. Búsqueda amplia: añadida sin filtro porque el filtro arrojó pocos candidatos."),
+               "detectadas. Búsqueda amplia: incorporada sin filtro porque el filtro arrojó candidatos insuficientes."),
     "delito": ("Opcional. Sin selección, el sistema deduce el delito de la descripción y busca en las 3 familias más "
                "probables. Con uno o varios delitos seleccionados, solo se buscan sentencias de esos delitos (si son "
-               "pocas, se completa con las más parecidas de otros delitos, identificadas como búsqueda amplia). "
+               "escasas, se complementan con las más semejantes de otros delitos, identificadas como búsqueda "
+               "amplia). "
                "Entre paréntesis, el número de sentencias disponibles de cada uno."),
-    "descartados": "Candidatos eliminados por los controles; muchos descartes indican una consulta ambigua o un tema poco cubierto.",
-    "ambiguos": "El control respondió algo que no se pudo leer como SI/NO y el sistema continuó.",
-    "sentido_fallo": ("Leído de los puntos resolutivos de la sentencia cuando es posible; 'verificar' = la ficha del "
-                      "modelo dice otra cosa; 'sin verificar' = no se encontraron los puntos resolutivos y el sentido es "
-                      "el que leyó el modelo: conviene confirmarlo en la sentencia."),
+    "descartados": ("Candidatos eliminados por los controles. Un número elevado de descartes sugiere una consulta "
+                    "ambigua o un tema con escasa cobertura en el corpus."),
+    "ambiguos": "La respuesta del control no pudo interpretarse como SÍ o NO; el candidato no se descartó.",
+    "sentido_fallo": ("Se obtiene de los puntos resolutivos de la sentencia cuando es posible. «Verificar»: la ficha "
+                      "elaborada por el modelo indica un sentido distinto. «Sin verificar»: no se localizaron los "
+                      "puntos resolutivos y el sentido es el que extrajo el modelo; conviene confirmarlo en la "
+                      "sentencia."),
     "parte_favorecida": ("Parte que obtuvo la resolución de la Sala, deducida del apelante y del sentido del fallo: "
                          "si apeló la defensa y la Sala confirmó, la acusación; si revocó, el acusado."),
 }
@@ -55,7 +60,7 @@ FUNDAMENTOS = {
     "Fragmentos y embeddings": (
         "Cada sentencia se divide en fragmentos de 1,500 caracteres (alrededor de 400 palabras-unidad o «tokens»), "
         "con un traslape de 200 caracteres para no partir una idea en la frontera. El modelo que representa el "
-        "significado solo admite 512 tokens por texto; lo que excede ese límite se perdería. Cada fragmento se "
+        "significado solo admite 512 tokens por texto; el excedente quedaría sin representar. Cada fragmento se "
         "convierte en un *embedding*: una lista de 768 números que resume su significado, de modo que dos textos "
         "que dicen lo mismo con palabras distintas quedan cercanos. El modelo es `multilingual-e5-base`, entrenado "
         "para español y otros idiomas, y lo bastante ligero para ejecutarse en el mismo equipo que el modelo de "
@@ -72,7 +77,7 @@ FUNDAMENTOS = {
     "Fusión de resultados (RRF)": (
         "Las dos listas (semántica y literal) se combinan con *Reciprocal Rank Fusion*: cada sentencia suma "
         "1 / (60 + su posición) en cada lista. Se usa la posición y no el puntaje porque ambas búsquedas miden en "
-        "escalas distintas; una sentencia que aparece alta en las dos es la más confiable."),
+        "escalas distintas; las sentencias que ocupan posiciones altas en ambas listas son las más consistentes."),
     "Clasificación por familia de delito": (
         "Antes de buscar, el sistema estima a qué familia de delito corresponde la consulta combinando la similitud "
         "semántica con el nombre de cada familia, las palabras en común y el delito de las sentencias más parecidas. "
@@ -80,8 +85,8 @@ FUNDAMENTOS = {
     "Controles de calidad": (
         "Orden: si la consulta nombra la resolución que se apela, primero van los precedentes del mismo delito y la "
         "misma resolución impugnada. QC_1 (opcional, en Configuración): el modelo de lenguaje verifica que cada "
-        "candidata trate el mismo delito o el mismo problema procesal; está apagado porque en la evaluación no cambió "
-        "los precedentes mostrados y alarga la consulta. Ficha: el modelo extrae, solo del texto de la resolución, los datos del recurso en un formato fijo. "
+        "candidata trate el mismo delito o el mismo problema procesal; está desactivado porque en la evaluación no "
+        "modificó los precedentes mostrados e incrementa el tiempo de análisis. Ficha: el modelo extrae, solo del texto de la resolución, los datos del recurso en un formato fijo. "
         "Verificaciones automáticas: el sentido del fallo se contrasta con los puntos resolutivos, cada artículo "
         "citado se busca en la sentencia y QC_2 comprueba que el delito de la ficha corresponda a las familias "
         "buscadas. Las discrepancias se señalan con **verificar**."),

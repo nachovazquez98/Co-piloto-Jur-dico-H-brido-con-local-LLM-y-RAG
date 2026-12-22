@@ -142,7 +142,7 @@ def test_aviso_sin_precedentes_del_mismo_tipo():
     _, res = _correr(store, ClasificadorFalso(), LLMFalso(), num_precedentes=2)
     assert res.aviso_cobertura == pipeline.AVISO_SIN_MISMO_TIPO
     assert pipeline.aviso_cobertura(["Filtro estricto"], {"kem_max": 0.0}) is None  # sin umbral: por medir
-    assert "no coincide bien" not in (pipeline.aviso_cobertura(["Filtro estricto"], {"kem_max": 0.5}, 0.2) or "")
+    assert pipeline.aviso_cobertura(["Filtro estricto"], {"kem_max": 0.5}, 0.2) is None
     assert pipeline.aviso_cobertura(["Filtro estricto"], {"kem_max": 0.1}, umbral=0.2, senal="kem_max")
 
 

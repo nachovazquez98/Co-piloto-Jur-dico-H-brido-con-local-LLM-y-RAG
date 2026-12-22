@@ -44,9 +44,9 @@ DESCRIPCION_PASOS = {
                      "en orden.",
     "busqueda": "Se buscan sentencias de las 3 familias más probables o, en su caso, de los delitos que seleccionó "
                 "el usuario. Se combinan dos búsquedas: semántica (embeddings, encuentra el mismo supuesto aunque se "
-                "redacte distinto) y literal (BM25, privilegia términos exactos como el nombre del delito); ambas "
-                "listas se fusionan con RRF. Si el filtro arroja pocos resultados, se completa sin filtro. Hasta 30 "
-                "sentencias candidatas.",
+                "redacte de otra forma) y literal (BM25, privilegia términos exactos como el nombre del delito); "
+                "ambas listas se fusionan con RRF. Si el filtro arroja resultados insuficientes, la búsqueda se "
+                "complementa sin filtro. Hasta 30 sentencias candidatas.",
     "analisis": "Para cada candidata: QC_1 (el modelo verifica que trate el mismo delito o el mismo problema "
                 "procesal), ficha estructurada de la resolución (acto impugnado, apelante, agravios y su "
                 "calificación, sentido del fallo, fundamento legal) y verificaciones automáticas contra el texto "
@@ -520,9 +520,11 @@ def aviso_materia(consulta: str) -> str | None:
     return None if _RE_PENAL.search(t) else AVISO_OTRA_MATERIA
 
 
-AVISO_SIN_MISMO_TIPO = "No hay precedentes del mismo tipo en el corpus; se muestran los más cercanos."
-AVISO_COINCIDENCIA_DEBIL = ("Ninguna categoría coincide bien con la consulta (señal {senal} = {valor:.3f} < "
-                            "{umbral:.3f}); es probable que no haya precedentes del mismo tipo.")
+AVISO_SIN_MISMO_TIPO = ("No se localizaron precedentes del mismo tipo penal en el corpus; se muestran los más "
+                        "próximos.")
+AVISO_COINCIDENCIA_DEBIL = ("Ninguna categoría presenta una coincidencia suficiente con la consulta (señal {senal} = "
+                            "{valor:.3f} < {umbral:.3f}); es probable que el corpus no contenga precedentes del mismo "
+                            "tipo penal.")
 
 
 def aviso_cobertura(precedentes_fuentes: list[str], senales: dict[str, float],
@@ -773,8 +775,9 @@ class Copiloto:
             return
 
         if not precedentes:
-            yield Evento("error", "analisis", "No se pudo generar ninguna ficha válida (fallaron la extracción o los "
-                                              "controles). Prueba a reformular la consulta con más detalle.")
+            yield Evento("error", "analisis", "No fue posible elaborar ninguna ficha válida (la extracción o "
+                                              "los controles no se superaron). Se sugiere reformular la consulta "
+                                              "con mayor detalle.")
             return
         yield Evento("paso_fin", "analisis", f"{len(precedentes)} informes válidos · {len(descartados)} descartados"
                      + (f" · {ambiguos} veredictos ambiguos" if ambiguos else ""))
@@ -787,8 +790,8 @@ class Copiloto:
         sintesis = ""
         if len(precedentes) < 2:
             yield log("--- PASO 5: SÍNTESIS OMITIDA (se necesitan al menos 2 precedentes) ---", "sintesis")
-            sintesis = ("_Solo se encontró un precedente válido; no es posible un análisis comparativo. "
-                        "Consulta el informe detallado en el apéndice._")
+            sintesis = ("_Solo se localizó un precedente válido, por lo que no procede el análisis comparativo. "
+                        "Véase el informe detallado en el apéndice._")
         else:
             yield log(f"--- PASO 5: SINTETIZANDO {len(precedentes)} INFORMES ---", "sintesis")
             informes = "\n\n---\n\n".join(
