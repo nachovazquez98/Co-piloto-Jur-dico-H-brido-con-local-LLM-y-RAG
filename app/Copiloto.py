@@ -1,8 +1,7 @@
-"""Co-piloto Jurídico — interfaz web (Streamlit). Rama web: versión en línea gratuita (Streamlit Community Cloud).
+"""Co-piloto Jurídico — interfaz web (Streamlit), en modo privado (local) o público (en línea); ver app/arranque.py.
 
-Los ejemplos se muestran ya analizados con la misma configuración (data/demo/, `python app/exportar_demo.py`); una
-descripción propia se analiza con el modelo de lenguaje remoto (Cloudflare Workers AI). La configuración está en
-app/arranque.py.
+En modo público, los ejemplos se muestran ya analizados con la misma configuración (data/demo/,
+`python app/exportar_demo.py`) y una descripción propia se analiza con el modelo remoto (Cloudflare Workers AI).
 
 Ejecutar desde la raíz del repositorio:
     streamlit run app/Copiloto.py
@@ -20,7 +19,7 @@ from datetime import datetime
 
 import streamlit as st
 
-import arranque  # noqa: F401  (ruta de src/ y configuración de la versión web, antes de importar copiloto_juridico)
+import arranque  # noqa: F401  (ruta de src/ y modo de ejecución, antes de importar copiloto_juridico)
 from copiloto_juridico import cache_resultados, config
 from copiloto_juridico.ayudas import AYUDA, AVISO_LEGAL
 from copiloto_juridico.ejemplos import EJEMPLOS, PERFILES, ejemplos_de
@@ -40,12 +39,12 @@ inject_css()
 settings, opciones = sidebar_configuracion()
 if config.MODO_PUBLICO:
     st.sidebar.info(
-        "**Versión en línea de acceso gratuito.** Los análisis se realizan con el modelo Gemma 4 en Cloudflare "
+        "**Modo público, de acceso gratuito.** Los análisis se realizan con el modelo Gemma 4 en Cloudflare "
         "Workers AI; los ejemplos se presentan ya analizados con la misma configuración. El texto de una descripción "
         "propia se transmite a Cloudflare, que declara no utilizarlo para entrenar modelos ni conservarlo. **Se "
         "recomienda no incluir nombres ni datos personales.** Dado que la cuota gratuita del modelo es compartida, "
-        f"cada sesión admite {config.CONSULTAS_POR_SESION} análisis. La aplicación completa, que ejecuta el modelo "
-        f"`llama3.1:8b` en el propio equipo, se encuentra en el [repositorio]({REPOSITORIO}).")
+        f"cada sesión admite {config.CONSULTAS_POR_SESION} análisis. En modo privado, la aplicación ejecuta el modelo "
+        f"`llama3.1:8b` en el propio equipo, sin límite de análisis; se instala desde el [repositorio]({REPOSITORIO}).")
 store = get_store()
 clasificador = get_clasificador()
 
@@ -190,7 +189,7 @@ def ejemplo_analizado(texto: str) -> dict | None:
     if not (archivo and sin_cambios):
         return None
     with open(DEMO_DIR / archivo, "rb") as f:
-        return pickle.load(f)  # archivos del propio repositorio (data/demo), escritos por la aplicación completa
+        return pickle.load(f)  # archivos del propio repositorio (data/demo), escritos por app/exportar_demo.py
 
 
 if buscar:
@@ -203,8 +202,8 @@ if buscar:
     elif config.MODO_PUBLICO and st.session_state.get("analisis", 0) >= config.CONSULTAS_POR_SESION:
         st.warning(f"Se ha alcanzado el límite de {config.CONSULTAS_POR_SESION} análisis por sesión de la versión en "
                    "línea, pues la cuota gratuita del modelo es compartida por todos los usuarios. Los ejemplos "
-                   "permanecen disponibles; para realizar análisis sin límite, puede instalarse la aplicación "
-                   f"completa ([repositorio]({REPOSITORIO})).")
+                   "permanecen disponibles; para realizar análisis sin límite, puede instalarse la aplicación en "
+                   f"modo privado ([repositorio]({REPOSITORIO})).")
     else:
         st.session_state["analisis"] = st.session_state.get("analisis", 0) + 1
         ejecutar(consulta.strip())

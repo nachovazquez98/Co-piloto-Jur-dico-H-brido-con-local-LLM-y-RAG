@@ -99,23 +99,23 @@ FUNDAMENTOS = {
         "del análisis indica con qué modelo se hizo cada una."),
 }
 
-if config.MODO_PUBLICO:  # versión web (rama web): sin ChromaDB y con el modelo de lenguaje en un servicio externo
+if config.MODO_PUBLICO:  # modo público (en línea): sin ChromaDB y con el modelo de lenguaje en un servicio externo
     FUNDAMENTOS = {("Búsqueda semántica exacta" if k == "Base vectorial (ChromaDB)" else k): v
                    for k, v in FUNDAMENTOS.items()}
     FUNDAMENTOS["Búsqueda semántica exacta"] = (
-        "En esta versión en línea no se emplea la base vectorial (ChromaDB), cuyo requerimiento de memoria excede el "
-        "del servicio gratuito de alojamiento: la consulta se compara con todos los fragmentos de las sentencias que "
+        "En el modo público no se emplea la base vectorial (ChromaDB), cuyo requerimiento de memoria excede el del "
+        "servicio gratuito de alojamiento: la consulta se compara con todos los fragmentos de las sentencias que "
         "satisfacen el filtro (búsqueda exacta), con el modelo de embeddings en media precisión. En las consultas de "
-        "desarrollo, los precedentes mostrados no variaron de forma significativa respecto de la versión local "
+        "desarrollo, los precedentes mostrados no variaron de forma significativa respecto del modo privado "
         "(experimento version-web).")
     FUNDAMENTOS["Modelos y confidencialidad"] = (
-        "En esta versión en línea, la extracción de conceptos y la síntesis las realiza el modelo Gemma 4 "
+        "En el modo público, la extracción de conceptos y la síntesis las realiza el modelo Gemma 4 "
         "(`gemma-4-26b-a4b-it`) en Cloudflare Workers AI, en su modalidad gratuita; los ejemplos se analizaron "
-        "previamente con la misma configuración. La descripción de un caso propio se transmite a Cloudflare, que declara no utilizarla para entrenar modelos ni conservarla. Se recomienda no "
-        "incluir nombres ni datos personales. Las fichas son las precalculadas en un equipo local con `llama3.1:8b` "
-        "(y `qwen2.5:7b` como respaldo), con el mismo prompt y los mismos parámetros que en la evaluación. La "
-        "aplicación completa (rama main) ejecuta el modelo en el propio equipo, por lo que la descripción no sale de "
-        "él.")
+        "previamente con la misma configuración. La descripción de un caso propio se transmite a Cloudflare, que "
+        "declara no utilizarla para entrenar modelos ni conservarla; se recomienda no incluir nombres ni datos "
+        "personales. Las fichas son las precalculadas en un equipo local con `llama3.1:8b` (y `qwen2.5:7b` como "
+        "respaldo), con el mismo prompt y los mismos parámetros que en la evaluación. En el modo privado, el modelo "
+        "se ejecuta en el propio equipo y la descripción no sale de él.")
 
 AVISO_LEGAL = ("Herramienta académica de apoyo basada en sentencias públicas del Supremo Tribunal de Justicia del "
                "Estado de Jalisco. No constituye asesoría jurídica ni sustituye la lectura de la resolución original "

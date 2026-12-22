@@ -1,8 +1,8 @@
-"""Memoria de la versión web, en un proceso como el de Streamlit Community Cloud (2.7 GB como máximo).
+"""Memoria del modo público, en un proceso como el de Streamlit Community Cloud (2.7 GB como máximo).
 
 Ejecuta la app en modo público (AppTest) y mide el arranque, un ejemplo guardado y, si se da una descripción, un
 análisis en vivo con el modelo remoto (consume cuota). Informa la memoria anónima (la que no se puede liberar) y,
-dentro de un cgroup, su pico. Para reproducir las cifras del README, desde una copia limpia de la rama (sin
+dentro de un cgroup, su pico. Para reproducir las cifras del README, desde una copia limpia del repositorio (sin
 data/cache), en un entorno con app/requirements.txt y con el tope de memoria de la nube:
 
     systemd-run --user --scope -p MemoryMax=2700M -p MemorySwapMax=0 -- \\
@@ -11,6 +11,7 @@ data/cache), en un entorno con app/requirements.txt y con el tope de memoria de 
 
 from __future__ import annotations
 
+import os
 import resource
 import sys
 import threading
@@ -48,6 +49,8 @@ def _informe(etapa: str, inicio: float, at) -> None:
 
 def main() -> None:
     from streamlit.testing.v1 import AppTest
+
+    os.environ.setdefault("COPILOTO_MODO_PUBLICO", "true")  # app/arranque.py aplica la configuración pública
 
     threading.Thread(target=_muestreo, daemon=True).start()
     texto = sys.argv[1] if len(sys.argv) > 1 else ""

@@ -1084,7 +1084,7 @@ def experimento_precedentes(env: Entorno, llm, log: Callable[[str], None] = prin
 
 
 # --------------------------------------------------------------------------------------------------------------
-# Versión web (rama web): búsqueda exacta sin ChromaDB y embeddings en media precisión
+# Modo público (experimento version-web): búsqueda exacta sin ChromaDB y embeddings en media precisión
 # --------------------------------------------------------------------------------------------------------------
 
 

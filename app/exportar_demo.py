@@ -1,4 +1,4 @@
-"""Analiza los ejemplos de la app con la configuración de la versión web y los copia a data/demo/ (consume cuota).
+"""Analiza los ejemplos de la app en modo público y los copia a data/demo/ (consume cuota).
 
 La configuración es la de app/arranque.py: conceptos y síntesis con Gemma 4 en Cloudflare Workers AI, búsqueda
 semántica exacta y fichas precalculadas. Cada ejemplo se analiza con `demo --ejemplos` (caché de resultados, ~650
@@ -22,7 +22,8 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "app"))
-os.environ.setdefault("COPILOTO_CACHE_RESULTADOS", "true")  # antes de arranque, que la apaga en la versión web
+os.environ.setdefault("COPILOTO_MODO_PUBLICO", "true")
+os.environ.setdefault("COPILOTO_CACHE_RESULTADOS", "true")  # antes de arranque, que la apaga en modo público
 importlib.import_module("arranque")
 from copiloto_juridico import config  # noqa: E402
 from copiloto_juridico.cache_resultados import CACHE_DIR, normalizar  # noqa: E402

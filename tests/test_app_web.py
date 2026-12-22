@@ -1,4 +1,4 @@
-"""Versión web en modo público (Streamlit Community Cloud): ejemplos ya analizados, sin configuración del modelo a la
+"""Modo público (Streamlit Community Cloud): ejemplos ya analizados, sin configuración del modelo a la
 vista y con límite de análisis por sesión."""
 
 import json
@@ -38,7 +38,21 @@ def _modelo_en_cache() -> bool:
         return False
 
 
-# En un proceso aparte: la configuración web se fija al importar app/arranque.py, antes que copiloto_juridico.
+def test_modo_privado_por_omision_y_publico_si_se_solicita_o_con_la_credencial(monkeypatch):
+    monkeypatch.syspath_prepend(str(RAIZ / "app"))
+    monkeypatch.delenv("COPILOTO_MODO_PUBLICO", raising=False)
+    import arranque
+
+    assert not arranque.modo_publico({})
+    assert arranque.modo_publico({"COPILOTO_LLM_API_KEY": "x"})  # Streamlit Community Cloud
+    assert not arranque.modo_publico({"COPILOTO_LLM_API_KEY": "x", "COPILOTO_MODO_PUBLICO": "false"})
+    monkeypatch.setenv("COPILOTO_MODO_PUBLICO", "true")
+    assert arranque.modo_publico({})
+    monkeypatch.setenv("COPILOTO_MODO_PUBLICO", "false")
+    assert not arranque.modo_publico({"COPILOTO_LLM_API_KEY": "x"})
+
+
+# En un proceso aparte: la configuración del modo público se fija al importar app/arranque.py, antes que copiloto_juridico.
 SCRIPT = """
 import json, sys
 from streamlit.testing.v1 import AppTest
@@ -62,13 +76,13 @@ print(json.dumps(s))
 def test_modo_publico_ejemplo_guardado_y_limite_por_sesion():
     # Sin modelo de lenguaje alcanzable y sin análisis en vivo permitidos: el ejemplo no debe llamar al LLM.
     env = {**os.environ, "PYTHONIOENCODING": "utf-8", "COPILOTO_LLM_BASE_URL": "http://127.0.0.1:9/v1",
-           "COPILOTO_LLM_API_KEY": "x", "COPILOTO_CONSULTAS_POR_SESION": "0"}
+           "COPILOTO_LLM_API_KEY": "x", "COPILOTO_CONSULTAS_POR_SESION": "0", "COPILOTO_MODO_PUBLICO": "true"}
     r = subprocess.run([sys.executable, "-c", SCRIPT, str(RAIZ / "app" / "Copiloto.py")], capture_output=True,
                        text=True, encoding="utf-8", timeout=900, env=env)
     assert r.returncode == 0, r.stderr[-3000:]
     s = json.loads(r.stdout.strip().splitlines()[-1])
     assert not (s["excepcion"] or s["excepcion_ejemplo"] or s["excepcion_propia"])
-    assert s["campos_barra"] == [] and "Versión en línea" in s["aviso"]  # ni URL ni API key a la vista
+    assert s["campos_barra"] == [] and "Modo público" in s["aviso"]  # ni URL ni API key a la vista
     assert s["errores"] == [] and s["subtitulos"] == ["Síntesis", "Precedentes"]
     assert "en un equipo local" in s["leyenda"] and not s["chromadb"]
     assert any("límite de 0 análisis" in a for a in s["avisos"])

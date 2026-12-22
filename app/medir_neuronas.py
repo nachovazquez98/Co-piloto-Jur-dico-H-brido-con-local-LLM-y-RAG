@@ -1,6 +1,6 @@
-"""Cuota de Workers AI que consume un análisis en vivo de la versión web (consume cuota).
+"""Cuota de Workers AI que consume un análisis en vivo en modo público (consume cuota).
 
-Analiza los 20 ejemplos de la app con la configuración web (app/arranque.py) y lee `usage` (tokens y neuronas) del
+Analiza los 20 ejemplos de la app con la configuración del modo público (app/arranque.py) y lee `usage` (tokens y neuronas) del
 último fragmento de cada respuesta en streaming. Imprime una línea JSON por ejemplo y el resumen: mediana y máximo
 de neuronas por análisis y cuántos análisis caben en las 10,000 neuronas diarias del plan gratuito. Con las
 credenciales de Workers AI en el entorno (COPILOTO_LLM_BASE_URL y COPILOTO_LLM_API_KEY):
@@ -12,13 +12,15 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import statistics
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-importlib.import_module("arranque")  # configuración web antes de importar copiloto_juridico
+os.environ.setdefault("COPILOTO_MODO_PUBLICO", "true")
+importlib.import_module("arranque")  # configuración del modo público antes de copiloto_juridico
 from copiloto_juridico import config, llm  # noqa: E402
 
 USOS: list[dict | None] = []

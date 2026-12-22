@@ -98,7 +98,7 @@ OPCIONES_POR_OMISION = {"num_precedentes": config.RAG_NUM_RESULTS_DESIRED, "qc_r
 def sidebar_configuracion() -> tuple[config.LLMSettings, dict]:
     """Barra lateral: solo el estado del modelo; todo lo demás en un desplegable "Configuración" cerrado."""
     defaults = config.LLMSettings()
-    if config.MODO_PUBLICO:  # versión web: el modelo y sus credenciales vienen de los secretos, no se muestran
+    if config.MODO_PUBLICO:  # modo público: el modelo y sus credenciales vienen de los secretos, no se muestran
         st.sidebar.markdown(f"Modelo de lenguaje: `{defaults.model.rsplit('/', 1)[-1]}` · Cloudflare Workers AI")
         with st.sidebar.expander("Configuración", expanded=False):
             opciones = _opciones()

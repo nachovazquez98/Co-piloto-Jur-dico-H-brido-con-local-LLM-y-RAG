@@ -110,7 +110,7 @@ class SentenciasStore:
         self.chunk_doc = chunks["doc_id"].to_numpy()
         self.emb = emb  # float16, para calcular similitudes de documentos recuperados solo por BM25
         if config.BUSQUEDA_DENSA == "numpy":
-            self.collection = None  # búsqueda exacta sobre self.emb (versión web)
+            self.collection = None  # búsqueda exacta sobre self.emb (modo público)
             self.chunk_tipo = self.corpus.loc[self.chunk_doc, "tipo"].to_numpy()
             self.chunk_materia = self.corpus.loc[self.chunk_doc, "materia"].to_numpy()
         elif config.BUSQUEDA_DENSA == "chroma":

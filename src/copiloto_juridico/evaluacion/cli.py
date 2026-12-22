@@ -452,7 +452,7 @@ def cmd_version_web_llm(args) -> None:
 
     web = config.LLMSettings()
     if web.provider == "ollama":
-        sys.exit("❌ Configure el LLM de la versión web (COPILOTO_LLM_PROVIDER=openai, URL, API key y modelo).")
+        sys.exit("❌ Configure el LLM del modo público (COPILOTO_LLM_PROVIDER=openai, URL, API key y modelo).")
     local = dataclasses.replace(web, provider="ollama", model=config.FICHAS_MODELO_LOCAL or "llama3.1:8b",
                                 base_url="http://localhost:11434", api_key="", extra_json="")
     clientes = []

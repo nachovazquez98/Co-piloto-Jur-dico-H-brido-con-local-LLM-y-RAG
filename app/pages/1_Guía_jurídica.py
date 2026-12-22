@@ -10,7 +10,7 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-importlib.import_module("arranque")  # versión web: ruta de src/ y configuración, antes de copiloto_juridico
+importlib.import_module("arranque")  # ruta de src/ y modo de ejecución, antes de copiloto_juridico
 
 from copiloto_juridico import config  # noqa: E402
 from copiloto_juridico.ayudas import AVISO_LEGAL, AYUDA, GLOSARIO  # noqa: E402
@@ -105,14 +105,14 @@ for termino, definicion in GLOSARIO.items():
 
 st.header("Confidencialidad")
 if config.MODO_PUBLICO:
-    st.markdown("En esta versión en línea, la descripción de un caso propio se transmite a Cloudflare Workers AI, "
-                "que declara no utilizarla para entrenar modelos ni conservarla. **Se recomienda no incluir nombres "
-                "ni datos personales.** La aplicación completa, disponible en el repositorio del proyecto, se ejecuta "
-                "íntegramente en el equipo del usuario, de modo que la descripción no sale de él, lo que resguarda el "
-                "secreto profesional.")
+    st.markdown("En el modo público (en línea), la descripción de un caso propio se transmite a Cloudflare Workers "
+                "AI, que declara no utilizarla para entrenar modelos ni conservarla. **Se recomienda no incluir "
+                "nombres ni datos personales.** En el modo privado, que se instala desde el repositorio del "
+                "proyecto, la aplicación se ejecuta íntegramente en el equipo del usuario: la descripción no sale de "
+                "él, lo que resguarda el secreto profesional.")
 else:
-    st.markdown("La aplicación se ejecuta íntegramente en el equipo del usuario: la descripción del caso no se envía "
-                "a ningún servicio externo, lo que resguarda el secreto profesional.")
+    st.markdown("En el modo privado, la aplicación se ejecuta íntegramente en el equipo del usuario: la descripción "
+                "del caso no se envía a ningún servicio externo, lo que resguarda el secreto profesional.")
 st.markdown("Los datos personales que el Supremo Tribunal de Justicia suprimió en la versión pública de sus "
             "resoluciones ([eliminado]) no se infieren.")
 

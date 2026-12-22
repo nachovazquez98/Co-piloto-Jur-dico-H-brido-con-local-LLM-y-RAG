@@ -29,7 +29,7 @@ def _cargar(model_name: str, device: str):
     from sentence_transformers import SentenceTransformer
 
     logger.info("Cargando modelo de embeddings %s en %s...", model_name, device)
-    # Versión web: se carga ya en float16. Cargarlo en float32 y convertirlo después elevaba el pico de memoria en
+    # Modo público: se carga ya en float16. Cargarlo en float32 y convertirlo después elevaba el pico de memoria en
     # ~330 MB en CPU, con embeddings idénticos.
     kwargs = {"model_kwargs": {"dtype": torch.float16}} if config.EMBEDDING_MEDIA_PRECISION else {}
     # Primero desde la caché local: evita consultas al Hub (y sus reintentos) si no hay red.

@@ -72,7 +72,7 @@ COLLECTION_NAME = "sentencias_judiciales"
 # Modelo multilingüe: el corpus está en español.
 EMBEDDING_MODEL_NAME = _env("COPILOTO_EMBEDDING_MODEL", "intfloat/multilingual-e5-base")
 EMBEDDING_BATCH_SIZE = _env("COPILOTO_EMBEDDING_BATCH_SIZE", 64)
-# Versión web (rama web, Streamlit Community Cloud: CPU y 2.7 GB de RAM como máximo). Media precisión en CPU: el modelo
+# Modo público (Streamlit Community Cloud: CPU y 2.7 GB de RAM como máximo). Media precisión en CPU: el modelo
 # de embeddings ocupa la mitad (en GPU ya se usa siempre). Búsqueda densa "numpy": exacta sobre los embeddings del
 # índice, sin ChromaDB (su base ocupa ~0.7 GB en memoria); "chroma" (HNSW) es la de la evaluación.
 EMBEDDING_MEDIA_PRECISION = _env("COPILOTO_EMBEDDING_MEDIA_PRECISION", False)
@@ -194,9 +194,9 @@ FICHAS_PRECALCULADAS = _env("COPILOTO_FICHAS_PRECALCULADAS", FICHAS_PRECALCULADA
 # no hay, la de respaldo, en lugar de generarla durante la consulta. qwen2.5:7b: cabe en 8 GB y en `modelos`
 # (20261113-125326_fb1f3fe) tardó 18 s por ficha frente a 29 s, con JSON válido 20/20. Vacío = sin respaldo.
 FICHAS_MODELO_RESPALDO = _env("COPILOTO_FICHAS_MODELO_RESPALDO", "qwen2.5:7b") or None
-# Versión web: acepta también las fichas precalculadas en local con este modelo de Ollama (y con el de respaldo), las
+# Modo público: acepta también las fichas precalculadas en local con este modelo de Ollama (y con el de respaldo), las
 # evaluadas, aunque la app use otro proveedor; así el LLM remoto solo extrae los conceptos y redacta la síntesis.
-# Vacío = no (por omisión: la versión local).
+# Vacío = no (por omisión: el modo privado).
 FICHAS_MODELO_LOCAL = _env("COPILOTO_FICHAS_MODELO_LOCAL", "") or None
 # QC_2: "determinista" (sin LLM: el delito de la ficha debe ser de una familia clasificada o de la etiqueta de la
 # sentencia; además se marcan sentido del fallo y artículos no encontrados) o "llm" (verificador LLM, línea base).
@@ -217,7 +217,7 @@ VERIFICAR_CITAS = _env("COPILOTO_VERIFICAR_CITAS", True)
 # Resultados guardados para la demo (cache_resultados.py): la app muestra al instante una consulta ya analizada con
 # la misma configuración. Guarda la consulta en data/cache/resultados (local). La evaluación nunca la usa.
 CACHE_RESULTADOS = _env("COPILOTO_CACHE_RESULTADOS", True)
-# Versión web pública (rama web, app/arranque.py): sin configuración del modelo en la barra lateral, aviso de que la
+# Modo público (app/arranque.py): sin configuración del modelo en la barra lateral, aviso de que la
 # descripción se envía al proveedor del modelo y un límite de análisis en vivo por sesión, porque la cuota gratuita
 # diaria del proveedor es compartida por todos los visitantes. Los ejemplos ya analizados no cuentan.
 MODO_PUBLICO = _env("COPILOTO_MODO_PUBLICO", False)
@@ -261,7 +261,8 @@ class LLMSettings:
     # Semilla del muestreo. Con temperatura 0 reduce (no elimina del todo, en GPU) la variación entre corridas.
     seed: int = _env("COPILOTO_LLM_SEED", 42)
     # Campos adicionales del cuerpo de la petición (proveedor "openai"), en JSON. Gemma 4 en Workers AI razona antes
-    # de responder y gasta los tokens en ello; la versión web lo apaga: {"chat_template_kwargs": {"enable_thinking": false}}.
+    # de responder y gasta los tokens en ello; el modo público lo apaga:
+    # {"chat_template_kwargs": {"enable_thinking": false}}.
     extra_json: str = _env("COPILOTO_LLM_EXTRA_JSON", "")
 
     @property

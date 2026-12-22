@@ -1,5 +1,5 @@
 """Página "Documentación técnica": arquitectura, flujo de análisis, modelos, fundamentos, límites y evaluación
-(la final, en la partición de prueba, y la de la versión en línea). Lee los resultados guardados en
+(la final, en la partición de prueba, y la del modo público). Lee los resultados guardados en
 evaluacion/resultados/; no ejecuta mediciones."""
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-importlib.import_module("arranque")  # versión web: ruta de src/ y configuración, antes de copiloto_juridico
+importlib.import_module("arranque")  # ruta de src/ y modo de ejecución, antes de copiloto_juridico
 
 from copiloto_juridico import config  # noqa: E402
 from copiloto_juridico.ayudas import AVISO_LEGAL, FUNDAMENTOS  # noqa: E402
@@ -98,18 +98,28 @@ st.header("Flujo de análisis por consulta")
 for n, (clave, titulo) in enumerate(PASOS, 1):
     st.markdown(f"**{n}. {titulo}.** {DESCRIPCION_PASOS[clave]}")
 
+st.header("Modos de ejecución")
+st.markdown("La aplicación es una sola y ofrece la misma funcionalidad en dos modos. En el **modo privado** "
+            "(predeterminado), el modelo de lenguaje se ejecuta en el propio equipo con Ollama, la búsqueda semántica "
+            "emplea ChromaDB y la descripción del caso no sale del equipo. En el **modo público**, el que se publica "
+            "en línea, los conceptos y la síntesis los elabora Gemma 4 en Cloudflare Workers AI, la búsqueda semántica"
+            " es exacta con NumPy, los ejemplos se presentan ya analizados y cada sesión admite un número limitado de "
+            "análisis. El modo público se activa con la variable `COPILOTO_MODO_PUBLICO` o con la credencial del "
+            "servicio en los secretos de Streamlit (`app/arranque.py`); las fichas y el corpus son los mismos en ambos"
+            " modos.")
+
 st.header("Modelos")
 st.table(pd.DataFrame([
-    {"Función": "Conceptos clave y síntesis", "Aplicación completa (local)": "`llama3.1:8b` (Ollama)",
-     "Versión en línea": "Gemma 4, `gemma-4-26b-a4b-it` (Cloudflare Workers AI)"},
-    {"Función": "Fichas de las sentencias", "Aplicación completa (local)":
-        "`llama3.1:8b`, precalculadas; `qwen2.5:7b` como respaldo", "Versión en línea": "Las mismas fichas"},
-    {"Función": "Embeddings", "Aplicación completa (local)": f"`{config.EMBEDDING_MODEL_NAME.split('/')[-1]}`",
-     "Versión en línea": "El mismo modelo, en media precisión"},
-    {"Función": "Búsqueda semántica", "Aplicación completa (local)": "ChromaDB (índice HNSW)",
-     "Versión en línea": "Búsqueda exacta con NumPy"},
-    {"Función": "Lector de contraste (solo evaluación)", "Aplicación completa (local)": "`gemma2:9b`",
-     "Versión en línea": "—"},
+    {"Función": "Conceptos clave y síntesis", "Modo privado (local)": "`llama3.1:8b` (Ollama)",
+     "Modo público (en línea)": "Gemma 4, `gemma-4-26b-a4b-it` (Cloudflare Workers AI)"},
+    {"Función": "Fichas de las sentencias", "Modo privado (local)":
+        "`llama3.1:8b`, precalculadas; `qwen2.5:7b` como respaldo", "Modo público (en línea)": "Las mismas fichas"},
+    {"Función": "Embeddings", "Modo privado (local)": f"`{config.EMBEDDING_MODEL_NAME.split('/')[-1]}`",
+     "Modo público (en línea)": "El mismo modelo, en media precisión"},
+    {"Función": "Búsqueda semántica", "Modo privado (local)": "ChromaDB (índice HNSW)",
+     "Modo público (en línea)": "Búsqueda exacta con NumPy"},
+    {"Función": "Lector de contraste (solo evaluación)", "Modo privado (local)": "`gemma2:9b`",
+     "Modo público (en línea)": "—"},
 ]).set_index("Función"))
 
 st.header("Fundamentos técnicos")
@@ -150,11 +160,11 @@ for comando, titulo in (("recuperacion", "Clasificación y recuperación"), ("qc
                + (" · BORRADOR: no reportable" if datos.get("borrador") else ""))
     _tablas(datos)
 
-st.header("Evaluación de la versión en línea")
-st.markdown("La versión en línea sustituye dos componentes de la aplicación completa: la búsqueda semántica se "
+st.header("Evaluación del modo público")
+st.markdown("El modo público sustituye dos componentes del modo privado: la búsqueda semántica se "
             "realiza de forma exacta con NumPy, en lugar de ChromaDB, porque el servicio gratuito de alojamiento "
             "admite 2.7 GB de memoria; y los conceptos y la síntesis los elabora Gemma 4. Cada sustitución se midió "
-            "en la partición de desarrollo con comparaciones pareadas (bootstrap) frente a la aplicación completa; "
+            "en la partición de desarrollo con comparaciones pareadas (bootstrap) frente al modo privado; "
             "el criterio de adopción fue no empeorar de forma significativa ninguna métrica. En la comparación de "
             "modelos, la referencia se amplió con los precedentes que muestra cada uno y que carecían de juicio: de "
             "otro modo se contarían como no pertinentes (columna «precedentes sin juicio»).")
@@ -194,8 +204,8 @@ st.markdown("""
   etiqueta de relevancia por reglas tuvo una concordancia baja con el lector de contraste en el corpus anterior.
 - La precisión del fundamento legal está limitada por el modelo de 8 mil millones de parámetros: ni el prompt ni la
   lectura de la parte considerativa la mejoraron.
-- La versión en línea se evaluó en la partición de desarrollo; la medición única de la partición de prueba
-  corresponde a la aplicación completa.
+- El modo público se evaluó en la partición de desarrollo; la medición única de la partición de prueba
+  corresponde al modo privado.
 - Una sentencia que excede la ventana de contexto se procesa parcialmente (inicio, estudio de los agravios y puntos
   resolutivos), y los documentos digitalizados sin capa de texto no se procesan (no se aplica reconocimiento óptico
   de caracteres).

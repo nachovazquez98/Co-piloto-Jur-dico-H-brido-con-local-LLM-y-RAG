@@ -1,4 +1,4 @@
-"""Versión web: búsqueda densa exacta, cliente de la API remota (Workers AI) y fichas precalculadas en local."""
+"""Modo público: búsqueda densa exacta, cliente de la API remota (Workers AI) y fichas precalculadas en local."""
 
 import dataclasses
 import json
