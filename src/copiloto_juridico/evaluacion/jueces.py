@@ -370,6 +370,26 @@ def correr(modelo: str, tareas: tuple[str, ...] = TAREAS, limite: int | None = N
         descargar_de_memoria(settings)
 
 
+def ampliar_pares(nuevos: list[tuple[str, str]], path: Path | None = None,
+                  log: Callable[[str], None] = print) -> int:
+    """Agrega al agrupamiento los pares (consulta, sentencia) que aún no están, p. ej. los precedentes que mostró una
+    variante fuera del agrupamiento original (`version-web-llm` los guarda en `pares_sin_juicio`). Conserva el texto
+    de la consulta que ya tiene `pares.csv`, para que el prompt del juez sea el mismo. Devuelve cuántos agregó."""
+    path = path or PARES_PATH
+    pares = pd.read_csv(path, dtype=str)
+    texto = dict(zip(pares["consulta_id"], pares["consulta"]))
+    existentes = set(zip(pares["consulta_id"], pares["doc_id"]))
+    filas = [{"consulta_id": c, "consulta": texto[c], "doc_id": d} for c, d in dict.fromkeys(map(tuple, nuevos))
+             if (c, d) not in existentes and c in texto]
+    sin_texto = sorted({c for c, _ in nuevos if c not in texto})
+    if sin_texto:
+        log(f"⚠️  Consultas fuera del agrupamiento (se omiten): {', '.join(sin_texto)}")
+    if filas:
+        pd.concat([pares, pd.DataFrame(filas)], ignore_index=True).to_csv(path, index=False)
+    log(f"{len(filas)} pares agregados a {path}")
+    return len(filas)
+
+
 def guardar_pares(log: Callable[[str], None] = print) -> Path:
     """Arma `pares.csv` con todas las consultas (ambas particiones). Sin LLM: usa los conceptos en caché."""
     from ..clasificador import construir_clasificador

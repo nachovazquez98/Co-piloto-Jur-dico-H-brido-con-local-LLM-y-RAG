@@ -151,3 +151,15 @@ def test_streaming_sin_charset_se_lee_en_utf8(monkeypatch):
     monkeypatch.setattr(llm.requests, "post", lambda *a, **k: r)
     c = llm.get_client(config.LLMSettings(provider="openai", base_url=URL, api_key="k", model="m"))
     assert c.generate("x") == "apelación"
+
+
+def test_ampliar_pares_agrega_solo_los_nuevos_con_el_texto_guardado(tmp_path):
+    import pandas as pd
+
+    from copiloto_juridico.evaluacion import jueces as J
+
+    path = tmp_path / "pares.csv"
+    pd.DataFrame([{"consulta_id": "A001", "consulta": "texto A001", "doc_id": "d1"}]).to_csv(path, index=False)
+    n = J.ampliar_pares([("A001", "d1"), ("A001", "d2"), ("A001", "d2"), ("Z999", "d3")], path, log=lambda _m: None)
+    pares = pd.read_csv(path, dtype=str)
+    assert n == 1 and list(pares["doc_id"]) == ["d1", "d2"] and set(pares["consulta"]) == {"texto A001"}

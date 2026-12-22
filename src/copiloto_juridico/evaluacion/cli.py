@@ -34,6 +34,7 @@ Referencia automática, sin anotadores humanos:
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from collections import Counter
@@ -397,6 +398,10 @@ def cmd_jueces(args) -> None:
     if args.pares:
         J.guardar_pares(log=_log)
         return
+    if args.ampliar_desde:
+        resultado = json.loads(Path(args.ampliar_desde).read_text(encoding="utf-8"))
+        J.ampliar_pares([tuple(p) for p in resultado.get("pares_sin_juicio", [])], log=_log)
+        return
     if not args.modelo:
         sys.exit("❌ Indica --modelo (uno de config.MODELOS_JUECES) o --pares.")
     for r in J.correr(args.modelo, tuple(args.tareas or J.TAREAS), args.max, log=_log, completa=args.completa):
@@ -575,6 +580,8 @@ def main(argv=None) -> None:
 
     s = sub.add_parser("jueces", help="Jueces LLM de la evaluación automática (una tanda por modelo)")
     s.add_argument("--pares", action="store_true", help="Solo arma evaluacion/jueces/pares.csv (sin LLM)")
+    s.add_argument("--ampliar-desde", metavar="RESULTADO_JSON",
+                   help="Agrega a pares.csv los pares sin juicio que guardó un resultado (sin LLM)")
     s.add_argument("--modelo", help="Modelo de Ollama ya instalado (p. ej. qwen2.5:7b)")
     s.add_argument("--tareas", nargs="+", choices=["sentencia", "relevancia", "consulta"])
     s.add_argument("--max", type=int, default=None, help="Elementos por tarea en esta tanda (todos por defecto)")

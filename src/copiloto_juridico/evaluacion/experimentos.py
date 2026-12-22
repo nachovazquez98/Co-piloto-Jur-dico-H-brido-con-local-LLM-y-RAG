@@ -1190,7 +1190,7 @@ def experimento_version_web_llm(env: Entorno, local, web, completa: bool = False
     consultas = [c for c in env.consultas if not c.sin_respuesta
                  and (completa or en_muestra(c.id, config.MUESTRA_CONSULTAS))]
     variantes = {"local (llama3.1:8b)": local, "web (Gemma 4)": web}
-    filas = []
+    filas, sin_juicio = [], set()
     for i, c in enumerate(consultas, 1):
         ids_por_variante = {}
         for nombre, cliente in variantes.items():
@@ -1212,7 +1212,9 @@ def experimento_version_web_llm(env: Entorno, local, web, completa: bool = False
                             if citas.get("afirmaciones") else None)
                 if c.id in env.juicios:
                     r3 = metricas_graduadas(ids, env.juicios[c.id], k=3)
-                    fila.update(p3=r3["p5"], ndcg3=r3["ndcg5"])
+                    faltan = [d for d in ids[:3] if d not in env.juicios[c.id]]
+                    sin_juicio.update((c.id, d) for d in faltan)
+                    fila.update(p3=r3["p5"], ndcg3=r3["ndcg5"], mostrados=len(ids[:3]), sin_juicio=len(faltan))
             filas.append(fila)
         log(f"[{i}/{len(consultas)}] {c.id}: mismos precedentes "
             f"{'sí' if len(set(map(tuple, ids_por_variante.values()))) == 1 else 'no'}")
@@ -1235,7 +1237,16 @@ def experimento_version_web_llm(env: Entorno, local, web, completa: bool = False
                       "síntesis con pronóstico": int(d[d["variante"] == v]["pronostico"].fillna(False).sum())
                       if "pronostico" in d else 0,
                       "llamadas al LLM por consulta": media(v, "llamadas"),
+                      "precedentes sin juicio": f"{int(d[d['variante'] == v]['sin_juicio'].sum())}/"
+                                                f"{int(d[d['variante'] == v]['mostrados'].sum())}" if "sin_juicio" in d else "—",
                       "errores": int((d[d["variante"] == v]["error"] != "").sum())} for v in nombres]))
+    # Un precedente sin juicio cuenta como no relevante: si una variante muestra sentencias fuera del agrupamiento
+    # con que se armó la referencia, P@3 y nDCG@3 la castigan aunque acierte el delito.
+    corrida.extra["pares_sin_juicio"] = sorted(map(list, sin_juicio))
+    if sin_juicio:
+        corrida.advertir(f"{len(sin_juicio)} pares (consulta, precedente mostrado) sin juicio cuentan como no "
+                         "relevantes. Para juzgarlos: `jueces --ampliar-desde <este resultado .json>`, los jueces "
+                         "(`jueces --modelo ... --tareas relevancia`), `referencias` y repetir este experimento.")
     fallas = d[d["error"] != ""][["id", "variante", "error"]]
     if len(fallas):
         corrida.tabla("Consultas con error", "Se excluyen de las comparaciones pareadas.",
