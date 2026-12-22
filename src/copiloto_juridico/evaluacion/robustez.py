@@ -140,7 +140,7 @@ def archivos_con_datos(raiz: Path, desde: float, marcadores: tuple[str, ...] = D
         except OSError:
             continue
         if any(m.encode() in contenido for m in marcadores):
-            out.append(str(p.relative_to(raiz)))
+            out.append(p.relative_to(raiz).as_posix())
     return out
 
 

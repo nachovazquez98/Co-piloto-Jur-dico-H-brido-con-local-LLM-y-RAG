@@ -47,6 +47,7 @@ cambia.
 
 ### Corregido
 - Lectura y escritura de archivos de texto en UTF-8 explícito: en Windows la codificación por defecto es cp1252.
+- La revisión de datos personales en la prueba de robustez informa las rutas con `/` también en Windows.
 
 ## [11.2.0] - 2026-11-23
 
