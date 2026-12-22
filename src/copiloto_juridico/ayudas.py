@@ -107,8 +107,9 @@ if config.MODO_PUBLICO:  # versión web (rama web): sin ChromaDB y con el modelo
         "(`gemma-4-26b-a4b-it`) en Cloudflare Workers AI, en su modalidad gratuita: la descripción del caso se "
         "transmite a Cloudflare, que declara no utilizarla para entrenar modelos ni conservarla. Se recomienda no "
         "incluir nombres ni datos personales. Las fichas son las precalculadas en un equipo local con `llama3.1:8b` "
-        "(y `qwen2.5:7b` como respaldo), las mismas de la evaluación. La aplicación completa (rama main) ejecuta el "
-        "modelo en el propio equipo, por lo que la descripción no sale de él.")
+        "(y `qwen2.5:7b` como respaldo), con el mismo prompt y los mismos parámetros que en la evaluación. La "
+        "aplicación completa (rama main) ejecuta el modelo en el propio equipo, por lo que la descripción no sale de "
+        "él.")
 
 AVISO_LEGAL = ("Herramienta académica de apoyo basada en sentencias públicas del Supremo Tribunal de Justicia del "
                "Estado de Jalisco. No constituye asesoría jurídica ni sustituye la lectura de la resolución original "

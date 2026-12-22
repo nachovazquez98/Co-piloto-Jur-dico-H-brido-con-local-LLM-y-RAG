@@ -248,8 +248,8 @@ if res:
             f", elaborado con `{res.modelo}` en un equipo local." if config.MODO_PUBLICO else ""))
     elif config.MODO_PUBLICO:
         st.caption(f"Conceptos y síntesis elaborados con `{res.modelo.rsplit('/', 1)[-1]}` (Cloudflare Workers AI). "
-                   "Fichas precalculadas en un equipo local, las mismas de la evaluación; el registro indica el "
-                   "modelo con que se elaboró cada una.")
+                   "Fichas precalculadas en un equipo local con el procedimiento de la evaluación; el registro "
+                   "indica el modelo con que se elaboró cada una.")
     st.subheader("Síntesis")
     if res.aviso_cobertura:
         st.warning(res.aviso_cobertura)
