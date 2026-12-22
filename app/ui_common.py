@@ -70,7 +70,7 @@ def _opciones() -> dict:
                                    "documento como precedente (incrementa el tiempo de análisis; en la "
                                    "evaluación no modificó los precedentes mostrados)",
                                    value=config.QC1_ACTIVO),
-        "qc_post_reporte": st.toggle("QC_2: verificar la ficha", value=True),
+        "qc_post_reporte": st.toggle("QC_2: verificación de la ficha", value=True),
     }
 
 

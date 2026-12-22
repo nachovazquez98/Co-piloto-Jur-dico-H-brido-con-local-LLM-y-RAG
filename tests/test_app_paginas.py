@@ -108,6 +108,6 @@ def test_pantalla_principal_con_resultado():
     assert [c.value for c in at.caption if "Resultado guardado" in c.value] == ["Resultado guardado el 2026-11-13 10:00"]
     # Con el perfil de tribunal de alzada, sus propios ejemplos; el resultado anterior se descarta.
     at.radio[0].set_value("tribunal").run()
-    assert at.text_area[0].value == "" and set(at.selectbox[0].options) - {"Escribir mi propia consulta"} == \
+    assert at.text_area[0].value == "" and set(at.selectbox[0].options) - {"Redactar una consulta propia"} == \
         {e.etiqueta for e in ejemplos_de("tribunal")}
     assert "resultado" not in at.session_state

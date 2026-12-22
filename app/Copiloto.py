@@ -56,10 +56,11 @@ st.markdown("Recuperación y análisis de precedentes de las Salas Penales del S
             "funciona** expone el método.")
 
 # --- Consulta ---
-ESCRIBIR = "Escribir mi propia consulta"
+ESCRIBIR = "Redactar una consulta propia"
 # Por perfil de usuario: contenido esperado de la descripción y advertencia sobre el alcance de los resultados.
-NOMBRAR_ACTO = ("Nombre la resolución que se apela (vinculación a proceso, prisión preventiva, sentencia...): con "
-                "ella, la búsqueda ordena primero los precedentes del mismo delito y la misma resolución impugnada.")
+NOMBRAR_ACTO = ("Indique la resolución que se apela (auto de vinculación a proceso, prisión preventiva, sentencia "
+                "definitiva, etc.): con ese dato, la búsqueda antepone los precedentes del mismo delito y la misma "
+                "resolución impugnada.")
 GUIA = {
     "abogado": ("Hechos, delito, resolución que se apela y motivos de inconformidad...", NOMBRAR_ACTO),
     "tribunal": ("Toca en estudio: hechos, acto impugnado, apelante y agravios...",
@@ -215,8 +216,8 @@ def tarjeta(p) -> None:
     with st.container(border=True):
         st.markdown(f"#### Precedente {p.numero} · `{t['documento']}`")
         if t["no_verificado_qc1"]:
-            st.warning("No verificado por QC_1: el control lo descartó, pero se muestra porque descartó todos los "
-                       "candidatos. Revíselo con especial cuidado.")
+            st.warning("No verificado por QC_1: el control descartó todos los candidatos, por lo que este se "
+                       "muestra sin su confirmación. Revíselo con especial cuidado.")
         a, b, c = st.columns(3)
         a.markdown(f"**Toca / expediente**  \n{t['identificador']}  \n**Fecha de publicación**  \n{t['fecha']}")
         b.markdown(f"**Delito**  \n{t['delito']}  \n**Acto impugnado**  \n{t['acto_impugnado']}")
@@ -227,13 +228,13 @@ def tarjeta(p) -> None:
         if t["parte_favorecida"]:
             c.markdown(f"**Parte favorecida:** {t['parte_favorecida']}", help=AYUDA["parte_favorecida"])
         if t["agravios"]:
-            st.markdown("**Agravios y cómo los calificó la Sala**")
+            st.markdown("**Agravios y su calificación por la Sala**")
             st.markdown("\n".join(f"- {ag}" + (f" — **{cal}**" if cal else "") for ag, cal in t["agravios"]))
         if t["fundamento"]:
             faltan = set(t["articulos_no_encontrados"])
             st.markdown("**Fundamento legal**")
             st.markdown("\n".join(
-                f"- {f}" + (" — _no encontrado en la sentencia, verificar_" if extraer_articulos(f) & faltan else "")
+                f"- {f}" + (" — _no encontrado en la sentencia; verificar_" if extraer_articulos(f) & faltan else "")
                 for f in t["fundamento"]))
         for v in t["verificar"]:
             st.caption(f"Verificar: {v}")

@@ -227,11 +227,12 @@ def balance_precedentes(precedentes: list["Precedente"]) -> str:
         if p.ficha is None:
             continue
         t = p.tarjeta()
-        resultado = f"favorece a **{t['parte_favorecida']}**" if t["parte_favorecida"] else "parte favorecida no determinada"
-        origen = "" if t["sentido_verificado"] else " (según la ficha; sin verificar en los puntos resolutivos)"
-        filas.append(f"- **Precedente {p.numero}:** apeló {p.ficha.apelante.lower()} contra "
-                     f"{t['acto_impugnado'][:1].lower() + t['acto_impugnado'][1:]}; la Sala {t['sentido_fallo']}{origen} → "
-                     f"{resultado}.")
+        resultado = (f"Resolución favorable a **{t['parte_favorecida']}**" if t["parte_favorecida"]
+                     else "Parte favorecida no determinada")
+        origen = "" if t["sentido_verificado"] else " (según la ficha; no verificado en los puntos resolutivos)"
+        acto = t["acto_impugnado"][:1].upper() + t["acto_impugnado"][1:]
+        filas.append(f"- **Precedente {p.numero}.** Apelante: {p.ficha.apelante}. Acto impugnado: {acto}. Sentido del "
+                     f"fallo: {t['sentido_fallo']}{origen}. {resultado}.")
     return TITULO_BALANCE + "\n" + "\n".join(filas) if filas else ""
 
 
@@ -593,12 +594,12 @@ class Copiloto:
         hechos = self._llm(p_ext.format(contexto=contexto))
         fallback = False
         if es_fallo(hechos):
-            logs.append("   ❌ Falló la extracción. Descartado.")
+            logs.append("   ❌ La extracción no se completó; se descarta.")
             return None, "Extracción", logs
         logs.append("   -> Generando informe...")
         informe = self._llm(p_rep.format(hechos=hechos))
         if es_fallo(informe):
-            logs.append("   ❌ Falló la generación del informe. Descartado.")
+            logs.append("   ❌ El informe no se completó; se descarta.")
             return None, "Informe", logs
         prec = Precedente(0, cand, fuente, informe, hechos, fallback)
         verificar_ficha(prec)
@@ -614,7 +615,7 @@ class Copiloto:
                 texto_consulta=consulta, informe_generado=prec.informe))
             ok2 = parse_veredicto(prec.veredicto_reporte)
             if ok2 is False:
-                logs.append("   ❌ QC_2: el informe no es coherente con la consulta (posible alucinación). Descartado.")
+                logs.append("   ❌ QC_2: el informe no es coherente con la consulta (posible alucinación); se descarta.")
                 return None, "QC_2 anti-alucinación", logs
             prec.ambiguo_qc2 = ok2 is None
             logs.append("   ✅ QC_2: informe coherente con la consulta." if ok2 else
@@ -622,7 +623,7 @@ class Copiloto:
         elif op.qc_post_reporte and prec.candidato.materia == "penal":
             ok2, motivo = qc2_determinista(prec, self._familias_clasificadas(categorias))
             if not ok2:
-                logs.append(f"   ❌ QC_2: {motivo}. Descartado.")
+                logs.append(f"   ❌ QC_2: {motivo}; se descarta.")
                 return None, "QC_2 delito de otra familia", logs
             prec.veredicto_reporte = motivo
             logs.append(f"   ✅ QC_2: {motivo}.")
@@ -656,7 +657,7 @@ class Copiloto:
 
         # 1. Entidades
         yield Evento("paso_inicio", "entidades")
-        yield log("--- PASO 1: EXTRACCIÓN DE ENTIDADES CLAVE ---", "entidades")
+        yield log("--- PASO 1: EXTRACCIÓN DE CONCEPTOS CLAVE ---", "entidades")
         try:
             entidades, ok = limpiar_conceptos(
                 self._llm(prompts.prompt_conceptos().format(texto_consulta=consulta)), consulta)
@@ -664,24 +665,24 @@ class Copiloto:
             yield Evento("error", "entidades", str(e))
             return
         if not ok:
-            yield log("   ⚠️ El LLM no extrajo entidades. Se usa la consulta completa.", "entidades")
+            yield log("   ⚠️ El modelo no extrajo conceptos clave; se utiliza la consulta íntegra.", "entidades")
         else:
-            yield log(f"   -> Entidades extraídas: '{entidades}'", "entidades")
+            yield log(f"   -> Conceptos extraídos: '{entidades}'", "entidades")
         yield Evento("paso_fin", "entidades", entidades)
 
         # 2. Clasificación
         yield Evento("paso_inicio", "clasificacion")
-        yield log("--- PASO 2: RE-RANKING HÍBRIDO Y SELECCIÓN DE CATEGORÍA ---", "clasificacion")
+        yield log("--- PASO 2: CLASIFICACIÓN HÍBRIDA Y SELECCIÓN DE CATEGORÍA ---", "clasificacion")
         q_emb = embed_query(consulta)
         b = buscar_candidatos(self.store, self.clasificador, consulta, entidades, q_emb, op.num_precedentes,
                               familias=op.familias)
         clasif, categorias, filtro, estrictos = b.clasificacion, b.categorias, b.filtro, b.estrictos
         candidatos, modo = b.candidatos, b.modo
-        yield log(f"   -> KEM Tokens dinámicos: {clasif.tokens_kem}", "clasificacion")
+        yield log(f"   -> Lemas de los conceptos (KEM): {clasif.tokens_kem}", "clasificacion")
         for i, r in clasif.tabla.iterrows():
             yield log(f"      {i + 1}. '{r['tipo']}' | Híbrido:{r['score_híbrido']:.4f} | Coseno:{r['coseno']:.3f} "
                       f"| Jaccard:{r['jaccard']:.2f} | KEM:{r['kem']:.2f} | Voto:{r['voto_recuperación']:.2f} "
-                      f"| Penalidad:{r['penalidad']:.2f}", "clasificacion")
+                      f"| Penalización:{r['penalidad']:.2f}", "clasificacion")
         yield log(f"   ✅ Categoría final seleccionada: '{clasif.tipo}'", "clasificacion")
         nota = nota_delito(self.clasificador, op.familias, b.sugeridas)
         if op.familias:
@@ -696,11 +697,11 @@ class Copiloto:
         # 3. Búsqueda adaptativa
         yield Evento("paso_inicio", "busqueda")
         yield log("--- PASO 3: BÚSQUEDA ADAPTATIVA (embeddings + BM25, fusión RRF) ---", "busqueda")
-        yield log(f"Filtro estricto (top {len(categorias)} categorías: {', '.join(categorias)}"
+        yield log(f"Filtro estricto ({len(categorias)} primeras categorías: {', '.join(categorias)}"
                   f"{f'; {len(filtro)} tipos' if len(filtro) != len(categorias) else ''}): "
                   f"{len(estrictos)} sentencias candidatas.", "busqueda")
         if len(candidatos) > len(estrictos):
-            yield log(f"   ⚠️ Pocos candidatos con el filtro. La búsqueda amplia añade "
+            yield log(f"   ⚠️ Candidatos insuficientes con el filtro; la búsqueda amplia añade "
                       f"{len(candidatos) - len(estrictos)}.", "busqueda")
         if config.ORDEN_CANDIDATOS == "familia_acto":
             yield log(f"   -> Orden por facetas: misma familia y acto impugnado ({b.acto_consulta or 'no detectado'}).",
@@ -733,7 +734,7 @@ class Copiloto:
                         texto_consulta=consulta, fragmento_documento=self._contexto_qc1(cand, q_emb)))
                     ok = parse_veredicto(veredicto_rel)
                     if ok is False:
-                        yield log("   ❌ QC_1: el documento no sirve como precedente para la consulta. Descartado.",
+                        yield log("   ❌ QC_1: el documento no resulta pertinente como precedente; se descarta.",
                                   "analisis")
                         descartados.append({"documento": cand.doc_id, "tipo": cand.tipo, "motivo": "QC_1 relevancia"})
                         rechazados_qc1.append((cand, fuente, veredicto_rel))
@@ -789,11 +790,11 @@ class Copiloto:
         yield Evento("paso_inicio", "sintesis")
         sintesis = ""
         if len(precedentes) < 2:
-            yield log("--- PASO 5: SÍNTESIS OMITIDA (se necesitan al menos 2 precedentes) ---", "sintesis")
+            yield log("--- PASO 5: SÍNTESIS OMITIDA (se requieren al menos 2 precedentes) ---", "sintesis")
             sintesis = ("_Solo se localizó un precedente válido, por lo que no procede el análisis comparativo. "
                         "Véase el informe detallado en el apéndice._")
         else:
-            yield log(f"--- PASO 5: SINTETIZANDO {len(precedentes)} INFORMES ---", "sintesis")
+            yield log(f"--- PASO 5: SÍNTESIS DE {len(precedentes)} INFORMES ---", "sintesis")
             informes = "\n\n---\n\n".join(
                 f"Precedente {p.numero} ({p.candidato.doc_id}):\n{p.informe}" for p in precedentes)
             try:
