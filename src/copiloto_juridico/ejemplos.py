@@ -191,9 +191,9 @@ EJEMPLOS_VICTIMA: list[Ejemplo] = [
             "resuelto la Sala las apelaciones en casos de secuestro.",
             "Sentencia de juicio oral", "penal/secuestro-agravado"),
     Ejemplo("Penal", "Lesiones calificadas",
-            "Un vecino lesionó gravemente a mi cliente con un tubo durante una discusión. El Ministerio Público acusa "
-            "al vecino de lesiones calificadas y su defensa sostiene que actuó en legítima defensa. Interesa conocer "
-            "cómo ha resuelto la Sala la legítima defensa en apelación.",
+            "Un vecino lesionó gravemente a mi cliente con un tubo durante una discusión. El vecino fue condenado por "
+            "lesiones calificadas y su defensa apeló la sentencia con el argumento de que actuó en legítima defensa. "
+            "Interesa conocer cómo ha resuelto la Sala la legítima defensa en apelación.",
             "Sentencia de juicio oral", "penal/lesiones-calificadas"),
     Ejemplo("Penal", "Justicia para adolescentes",
             "Un adolescente de 16 años asaltó con violencia a mi cliente y se le impuso una medida de internamiento. "

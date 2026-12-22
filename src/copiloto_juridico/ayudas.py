@@ -1,6 +1,7 @@
 """Textos de ayuda de la interfaz: una frase por número que ve el usuario, y el glosario jurídico breve.
 
-Se centralizan aquí para que la pantalla principal y "Cómo funciona" usen exactamente las mismas definiciones.
+Se centralizan aquí para que la pantalla principal, la Guía jurídica y la Documentación técnica usen las mismas
+definiciones.
 """
 
 from . import config
@@ -55,7 +56,7 @@ GLOSARIO = {
     "Datos testados": "Datos personales suprimidos por el STJ en la versión pública ([eliminado]); el sistema nunca los infiere.",
 }
 
-# Fundamentos técnicos que explica la página "Cómo funciona" (lenguaje para el usuario, sin fórmulas).
+# Fundamentos técnicos que expone la página "Documentación técnica".
 FUNDAMENTOS = {
     "Fragmentos y embeddings": (
         "Cada sentencia se divide en fragmentos de 1,500 caracteres (alrededor de 400 palabras-unidad o «tokens»), "
@@ -109,8 +110,8 @@ if config.MODO_PUBLICO:  # versión web (rama web): sin ChromaDB y con el modelo
         "(experimento version-web).")
     FUNDAMENTOS["Modelos y confidencialidad"] = (
         "En esta versión en línea, la extracción de conceptos y la síntesis las realiza el modelo Gemma 4 "
-        "(`gemma-4-26b-a4b-it`) en Cloudflare Workers AI, en su modalidad gratuita: la descripción del caso se "
-        "transmite a Cloudflare, que declara no utilizarla para entrenar modelos ni conservarla. Se recomienda no "
+        "(`gemma-4-26b-a4b-it`) en Cloudflare Workers AI, en su modalidad gratuita; los ejemplos se analizaron "
+        "previamente con la misma configuración. La descripción de un caso propio se transmite a Cloudflare, que declara no utilizarla para entrenar modelos ni conservarla. Se recomienda no "
         "incluir nombres ni datos personales. Las fichas son las precalculadas en un equipo local con `llama3.1:8b` "
         "(y `qwen2.5:7b` como respaldo), con el mismo prompt y los mismos parámetros que en la evaluación. La "
         "aplicación completa (rama main) ejecuta el modelo en el propio equipo, por lo que la descripción no sale de "

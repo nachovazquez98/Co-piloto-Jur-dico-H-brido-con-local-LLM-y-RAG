@@ -230,8 +230,8 @@ def balance_precedentes(precedentes: list["Precedente"]) -> str:
         resultado = (f"Resolución favorable a **{t['parte_favorecida']}**" if t["parte_favorecida"]
                      else "Parte favorecida no determinada")
         origen = "" if t["sentido_verificado"] else " (según la ficha; no verificado en los puntos resolutivos)"
-        acto = t["acto_impugnado"][:1].upper() + t["acto_impugnado"][1:]
-        filas.append(f"- **Precedente {p.numero}.** Apelante: {p.ficha.apelante}. Acto impugnado: {acto}. Sentido del "
+        acto, apelante = (x[:1].upper() + x[1:] for x in (t["acto_impugnado"], p.ficha.apelante))
+        filas.append(f"- **Precedente {p.numero}.** Apelante: {apelante}. Acto impugnado: {acto}. Sentido del "
                      f"fallo: {t['sentido_fallo']}{origen}. {resultado}.")
     return TITULO_BALANCE + "\n" + "\n".join(filas) if filas else ""
 
