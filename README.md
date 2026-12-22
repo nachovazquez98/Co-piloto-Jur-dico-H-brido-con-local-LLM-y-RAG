@@ -18,8 +18,8 @@ híbrida (embeddings + BM25), un LLM local y una interfaz web.**
 > **Rama `web`: versión en línea de acceso gratuito** (Streamlit Community Cloud). Publica la aplicación completa
 > sin costo de operación:
 >
-> - Los 20 ejemplos se presentan ya analizados con `llama3.1:8b` en un equipo local, el sistema evaluado, sin
->   consumir cuota.
+> - Los 20 ejemplos se presentan ya analizados con la misma configuración que una consulta propia, sin consumir
+>   cuota ([`app/exportar_demo.py`](app/exportar_demo.py)).
 > - Las descripciones propias se analizan en vivo. La búsqueda es la evaluada y las fichas se precalcularon en local
 >   con `llama3.1:8b` (2,493 de las 2,495 sentencias); la extracción de conceptos y la síntesis las realiza Gemma 4
 >   (`@cf/google/gemma-4-26b-a4b-it`) en [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/), cuyo
@@ -27,7 +27,10 @@ híbrida (embeddings + BM25), un LLM local y una interfaz web.**
 >   los datos para entrenar modelos ni conservarlos. Con los 20 ejemplos, un análisis consumió entre 24.8 y 36.9
 >   neuronas en dos llamadas y tardó unos 10 s ([`app/medir_neuronas.py`](app/medir_neuronas.py),
 >   [resultado](evaluacion/resultados/20261221-225517_6b82e12_neuronas-web.jsonl)): la cuota diaria alcanza para unos
->   270 análisis. Cada sesión admite 5 análisis en vivo. La descripción sí sale del equipo: la aplicación recomienda no
+>   270 análisis. La tarifa de Gemma 4 (9,091 neuronas por millón de tokens de entrada y 27,273 de salida) es menor
+>   que la de `llama-3.1-8b-instruct` (25,608 y 75,147), que Cloudflare declaró obsoleto: con este, los mismos
+>   análisis costarían una mediana de 91 neuronas, unos 110 al día
+>   ([tarifas](https://developers.cloudflare.com/workers-ai/platform/pricing/)). Cada sesión admite 5 análisis en vivo. La descripción sí sale del equipo: la aplicación recomienda no
 >   incluir nombres ni datos personales.
 > - Para caber en los 2.7 GB de memoria del servicio, la búsqueda semántica es exacta (NumPy) en lugar de ChromaDB y
 >   el modelo de embeddings opera en media precisión. Pico medido en arranque en frío y tras un análisis en vivo:
@@ -61,8 +64,9 @@ híbrida (embeddings + BM25), un LLM local y una interfaz web.**
 > Las dependencias se toman de `app/requirements.txt` y el resto de la configuración, de `app/arranque.py`. Los
 > secretos nunca se guardan en el repositorio.
 >
-> **Actualización de los ejemplos.** En `main`, `python -m copiloto_juridico.cli demo --ejemplos`; después, en esta
-> rama, `python app/exportar_demo.py` copia los resultados a `data/demo/`.
+> **Actualización de los ejemplos.** Con las credenciales de Workers AI en el entorno, `python app/exportar_demo.py`
+> analiza los 20 ejemplos con la configuración de esta rama (unas 630 neuronas) y copia los resultados a
+> `data/demo/`.
 >
 > La aplicación completa, que ejecuta el modelo en el propio equipo (también en Windows), está en la rama
 > [`main`](https://github.com/nachovazquez98/Co-piloto-Jur-dico-H-brido-con-local-LLM-y-RAG/tree/main).
@@ -129,7 +133,9 @@ Para leer PDF escaneados al construir el corpus hacen falta `tesseract` (con el 
 3. Lee la síntesis y las tarjetas. Donde aparezca **verificar** o **sin verificar**, revisa la sentencia original
    antes de citarla. El informe se descarga en Markdown.
 
-La página **Cómo funciona** explica el flujo, el glosario jurídico y la última evaluación guardada.
+En la versión en línea, la página **Guía jurídica** explica al abogado el uso, la lectura de la ficha y cómo obtener
+la resolución original (en el portal del STJ o en el ZIP de la versión `v11.2` que indica cada ficha); la
+**Documentación técnica** expone la arquitectura y la evaluación, también la de esta versión.
 
 ## Cómo funciona
 

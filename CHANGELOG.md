@@ -8,8 +8,8 @@ Rama `web`: versión en línea de acceso gratuito en Streamlit Community Cloud. 
 cambia.
 
 ### Añadido
-- Modo público (`app/arranque.py`, `COPILOTO_MODO_PUBLICO`): los 20 ejemplos se presentan con su resultado guardado
-  (`llama3.1:8b` en local), sin consumir cuota; las descripciones propias se analizan con Gemma 4 en Cloudflare
+- Modo público (`app/arranque.py`, `COPILOTO_MODO_PUBLICO`): los 20 ejemplos se presentan con su resultado guardado,
+  sin consumir cuota; las descripciones propias se analizan con Gemma 4 en Cloudflare
   Workers AI (`COPILOTO_LLM_EXTRA_JSON` apaga su razonamiento); sin URL ni API key en la barra lateral; aviso de que
   la descripción se transmite a Cloudflare; límite de análisis en vivo por sesión (`COPILOTO_CONSULTAS_POR_SESION`).
 - Fichas evaluadas con cualquier proveedor (`COPILOTO_FICHAS_MODELO_LOCAL`): el LLM remoto solo extrae los conceptos
@@ -23,11 +23,21 @@ cambia.
   resultados en desarrollo y la robustez con Gemma 4.
 - `version-web-llm` informa los precedentes mostrados sin juicio de cada variante y guarda los pares;
   `jueces --ampliar-desde <resultado>` los agrega al agrupamiento de la referencia.
+- Páginas «Guía jurídica» (para el abogado, sin detalle técnico) y «Documentación técnica» (arquitectura por fases,
+  modelos, evaluación final y evaluación de la versión en línea), en lugar de «Cómo funciona».
+- Cada ficha indica dónde obtener la resolución original: el portal del STJ y, si la sentencia figura en la copia del
+  repositorio, el ZIP de la versión `v11.2` que la contiene (`descarga_datos/pdfs_v11.2.csv`: 1,899 PDF, 1,890 del
+  corpus).
 
 ### Cambiado
 - Fichas precalculadas de esta rama regeneradas con `fichas-batch` (`llama3.1:8b` y, como respaldo, `qwen2.5:7b`):
   2,493 de las 2,495 sentencias penales tienen ficha vigente (antes 2,414); las 2 restantes se elaboran durante la
   consulta.
+- Los 20 ejemplos se analizaron con Gemma 4 y la configuración de esta rama (`app/exportar_demo.py`); antes, con
+  `llama3.1:8b` en local. Del delito esperado: 49 de 54 precedentes, frente a 50 de 54.
+- Registro jurídico formal en los ejemplos, las ayudas, los avisos, los mensajes de error, el registro del análisis y
+  el resultado de cada precedente («Apelante: … Acto impugnado: … Sentido del fallo: …»). El ejemplo de lesiones
+  calificadas nombra la sentencia apelada, como indica su etiqueta.
 
 ### Corregido
 - Comparación de Gemma 4 con llama3.1:8b: la referencia no juzgaba 21 de los 117 precedentes de Gemma 4, que contaban
