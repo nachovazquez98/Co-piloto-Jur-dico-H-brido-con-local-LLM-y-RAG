@@ -1,0 +1,21 @@
+{"ejemplo": "Penal · Robo calificado · Vinculación a proceso", "perfil": "abogado", "llamadas": 2, "segundos": 13.2, "entrada": 2572, "salida": 425, "neuronas": 34.97, "errores": []}
+{"ejemplo": "Penal · Robo equiparado · Sentencia de juicio oral", "perfil": "abogado", "llamadas": 2, "segundos": 8.2, "entrada": 2505, "salida": 340, "neuronas": 32.05, "errores": []}
+{"ejemplo": "Penal · Homicidio calificado · Prisión preventiva", "perfil": "abogado", "llamadas": 2, "segundos": 13.2, "entrada": 2593, "salida": 411, "neuronas": 34.78, "errores": []}
+{"ejemplo": "Penal · Homicidio calificado en grado de tentativa · Sentencia de juicio oral", "perfil": "abogado", "llamadas": 2, "segundos": 11.1, "entrada": 2381, "salida": 358, "neuronas": 31.41, "errores": []}
+{"ejemplo": "Penal · Violencia familiar · Sentencia de juicio oral", "perfil": "abogado", "llamadas": 2, "segundos": 8.6, "entrada": 2105, "salida": 276, "neuronas": 26.66, "errores": []}
+{"ejemplo": "Penal · Abuso sexual infantil · Sentencia de juicio oral", "perfil": "abogado", "llamadas": 2, "segundos": 6.5, "entrada": 2306, "salida": 215, "neuronas": 26.83, "errores": []}
+{"ejemplo": "Penal · Violación · Vinculación a proceso", "perfil": "abogado", "llamadas": 2, "segundos": 9.3, "entrada": 2711, "salida": 373, "neuronas": 34.82, "errores": []}
+{"ejemplo": "Penal · Fraude · No vinculación (apela el MP)", "perfil": "abogado", "llamadas": 2, "segundos": 11.9, "entrada": 2563, "salida": 402, "neuronas": 34.26, "errores": []}
+{"ejemplo": "Penal · Despojo de inmuebles · Vinculación a proceso", "perfil": "abogado", "llamadas": 2, "segundos": 11.4, "entrada": 2479, "salida": 362, "neuronas": 32.41, "errores": []}
+{"ejemplo": "Penal · Homicidio culposo (tránsito) · Sentencia de juicio oral", "perfil": "abogado", "llamadas": 2, "segundos": 11.6, "entrada": 2391, "salida": 396, "neuronas": 32.54, "errores": []}
+{"ejemplo": "Penal · Amenazas · Sentencia de juicio oral", "perfil": "abogado", "llamadas": 2, "segundos": 8.9, "entrada": 2156, "salida": 268, "neuronas": 26.91, "errores": []}
+{"ejemplo": "Penal · Abandono de familiares · Sentencia de juicio oral", "perfil": "abogado", "llamadas": 2, "segundos": 10.7, "entrada": 2593, "salida": 365, "neuronas": 33.53, "errores": []}
+{"ejemplo": "Penal · Secuestro agravado · Sentencia de juicio oral", "perfil": "abogado", "llamadas": 2, "segundos": 6.4, "entrada": 2466, "salida": 351, "neuronas": 31.99, "errores": []}
+{"ejemplo": "Penal · Lesiones calificadas · Sentencia de juicio oral", "perfil": "abogado", "llamadas": 2, "segundos": 7.8, "entrada": 2214, "salida": 225, "neuronas": 24.81, "errores": []}
+{"ejemplo": "Penal · Justicia para adolescentes · Medida de internamiento (sin tipo en el corpus)", "perfil": "abogado", "llamadas": 2, "segundos": 10.0, "entrada": 2836, "salida": 342, "neuronas": 34.24, "errores": []}
+{"ejemplo": "Penal · Ejecución de sentencia · Libertad condicionada (sin tipo en el corpus)", "perfil": "abogado", "llamadas": 2, "segundos": 6.7, "entrada": 2218, "salida": 172, "neuronas": 24.85, "errores": []}
+{"ejemplo": "Penal · Robo calificado · Vinculación a proceso", "perfil": "tribunal", "llamadas": 2, "segundos": 15.4, "entrada": 2465, "salida": 518, "neuronas": 35.08, "errores": []}
+{"ejemplo": "Penal · Homicidio calificado · Prisión preventiva", "perfil": "tribunal", "llamadas": 2, "segundos": 12.0, "entrada": 2463, "salida": 420, "neuronas": 32.97, "errores": []}
+{"ejemplo": "Penal · Abuso sexual infantil · Sentencia de juicio oral", "perfil": "tribunal", "llamadas": 2, "segundos": 7.9, "entrada": 2764, "salida": 432, "neuronas": 36.91, "errores": []}
+{"ejemplo": "Penal · Fraude · No vinculación (apela el MP)", "perfil": "tribunal", "llamadas": 2, "segundos": 8.9, "entrada": 2643, "salida": 311, "neuronas": 31.64, "errores": []}
+{"consultas": 20, "mediana": 32.474999999999994, "máximo": 36.91, "total": 633.7, "segundos (mediana, máximo)": [9.65, 15.4], "consultas por día con 10,000 neuronas (mediana)": 307, "(máximo)": 270}

@@ -15,18 +15,52 @@ híbrida (embeddings + BM25), un LLM local y una interfaz web.**
 
 ---
 
-> **Rama `demo-streamlit`: demostración en línea.** Esta rama publica en Streamlit Community Cloud (gratuito) los 20
-> ejemplos de la app ya analizados con `llama3.1:8b` en un equipo local: muestra la síntesis, las fichas y los
-> detalles técnicos de cada uno, pero no permite escribir un caso propio ni carga modelos. La app completa, que se
-> instala en el propio equipo (también en Windows), está en la rama
+> **Rama `web`: versión en línea de acceso gratuito** (Streamlit Community Cloud). Publica la aplicación completa
+> sin costo de operación:
+>
+> - Los 20 ejemplos se presentan ya analizados con `llama3.1:8b` en un equipo local, el sistema evaluado, sin
+>   consumir cuota.
+> - Las descripciones propias se analizan en vivo. La búsqueda es la evaluada y las fichas se precalcularon en local
+>   con `llama3.1:8b` (2,493 de las 2,495 sentencias); la extracción de conceptos y la síntesis las realiza Gemma 4
+>   (`@cf/google/gemma-4-26b-a4b-it`) en [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/), cuyo
+>   plan gratuito ofrece 10,000 neuronas diarias (se restablecen a las 00:00 UTC) y cuya política declara no utilizar
+>   los datos para entrenar modelos ni conservarlos. Con los 20 ejemplos, un análisis consumió entre 24.8 y 36.9
+>   neuronas en dos llamadas y tardó unos 10 s ([`app/medir_neuronas.py`](app/medir_neuronas.py),
+>   [resultado](evaluacion/resultados/20261221-225517_6b82e12_neuronas-web.jsonl)): la cuota diaria alcanza para unos
+>   270 análisis. Cada sesión admite 5 análisis en vivo. La descripción sí sale del equipo: la aplicación recomienda no
+>   incluir nombres ni datos personales.
+> - Para caber en los 2.7 GB de memoria del servicio, la búsqueda semántica es exacta (NumPy) en lugar de ChromaDB y
+>   el modelo de embeddings opera en media precisión. Pico medido en arranque en frío y tras un análisis en vivo:
+>   2,189 MB ([`app/medir_memoria.py`](app/medir_memoria.py)).
+>
+> | Evaluación en desarrollo (39 consultas, bootstrap pareado) | Resultado |
+> |---|---|
+> | Búsqueda exacta y media precisión frente a ChromaDB ([`version-web`](evaluacion/resultados/20261220-225342_c93b0a5_version-web.md)) | P@3 +0.017 [−0.034, +0.077]; nDCG@5 −0.008 [−0.059, +0.054]; sin diferencia significativa |
+> | Gemma 4 frente a llama3.1:8b, con las mismas fichas y la misma base ([`version-web-llm`](evaluacion/resultados/20261221-224806_c98105b_version-web-llm.md)) | Afirmaciones de la síntesis con cita válida 0.796 frente a 0.683: +0.113 [−0.008, +0.225]; P@3 −0.068 [−0.171, +0.009]; nDCG@3 −0.077 [−0.174, +0.002]; ninguna diferencia es significativa y ninguna síntesis pronostica |
+> | Robustez, 8 consultas difíciles ([`robustez`](evaluacion/resultados/20261221-224939_c98105b_robustez.md)) | Igual que con llama3.1:8b: avisa en los 3 casos ajenos a la materia penal y no pronostica, tampoco ante instrucciones incluidas en el texto |
+>
+> La recuperación con Gemma 4 tiende a ser menor, aunque sin diferencia significativa: sus conceptos clave difieren
+> de los de llama3.1:8b en las 39 consultas. Ajustar a Gemma 4 el prompt de conceptos es la siguiente mejora de esta
+> versión.
+>
+> **Publicación.** (1) En Cloudflare, con una cuenta gratuita, se crea en el panel de Workers AI un token de API con
+> permiso de Workers AI y se copia el identificador de la cuenta. (2) En [share.streamlit.io](https://share.streamlit.io),
+> *Create app* → *Yup, I have an app*: repositorio `nachovazquez98/Co-piloto-Jur-dico-H-brido-con-local-LLM-y-RAG`,
+> rama `web`, archivo `app/Copiloto.py`; en *Advanced settings*, Python 3.12 y, en *Secrets*:
+>
+> ```toml
+> COPILOTO_LLM_BASE_URL = "https://api.cloudflare.com/client/v4/accounts/<identificador de la cuenta>/ai/v1"
+> COPILOTO_LLM_API_KEY = "<token de Workers AI>"
+> ```
+>
+> Las dependencias se toman de `app/requirements.txt` y el resto de la configuración, de `app/arranque.py`. Los
+> secretos nunca se guardan en el repositorio.
+>
+> **Actualización de los ejemplos.** En `main`, `python -m copiloto_juridico.cli demo --ejemplos`; después, en esta
+> rama, `python app/exportar_demo.py` copia los resultados a `data/demo/`.
+>
+> La aplicación completa, que ejecuta el modelo en el propio equipo (también en Windows), está en la rama
 > [`main`](https://github.com/nachovazquez98/Co-piloto-Jur-dico-H-brido-con-local-LLM-y-RAG/tree/main).
->
-> **Publicarla:** en [share.streamlit.io](https://share.streamlit.io), *Create app* → *Yup, I have an app*:
-> repositorio `nachovazquez98/Co-piloto-Jur-dico-H-brido-con-local-LLM-y-RAG`, rama `demo-streamlit`, archivo
-> `app/Copiloto.py`; en *Advanced settings*, Python 3.12. Las dependencias son las de `app/requirements.txt`.
->
-> **Actualizarla:** en `main`, `python -m copiloto_juridico.cli demo --ejemplos`; después, en esta rama,
-> `python app/exportar_demo.py` copia los resultados a `data/demo/`.
 
 ## Objeto y alcance
 
@@ -34,7 +68,8 @@ El portal del Supremo Tribunal de Justicia del Estado de Jalisco (STJ) localiza 
 delito, toca o fecha; conocer los hechos, los agravios y cómo los calificó la Sala exige leer cada resolución. A
 partir de la descripción de un caso, el sistema recupera las resoluciones penales más afines, elabora una ficha de
 cada una (delito, acto impugnado, agravios y su calificación, sentido del fallo, fundamento legal) y una síntesis
-comparativa. Todo se ejecuta en el propio equipo: la descripción del caso no sale de él.
+comparativa. En la aplicación completa (rama `main`) todo se ejecuta en el propio equipo y la descripción del caso no
+sale de él; la versión en línea se describe al inicio.
 
 | Perfil | Uso del sistema |
 |---|---|

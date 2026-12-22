@@ -2,6 +2,37 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [11.2.1+web] - 2026-12-21
+
+Rama `web`: versión en línea de acceso gratuito en Streamlit Community Cloud. La aplicación local (rama `main`) no
+cambia.
+
+### Añadido
+- Modo público (`app/arranque.py`, `COPILOTO_MODO_PUBLICO`): los 20 ejemplos se presentan con su resultado guardado
+  (`llama3.1:8b` en local), sin consumir cuota; las descripciones propias se analizan con Gemma 4 en Cloudflare
+  Workers AI (`COPILOTO_LLM_EXTRA_JSON` apaga su razonamiento); sin URL ni API key en la barra lateral; aviso de que
+  la descripción se transmite a Cloudflare; límite de análisis en vivo por sesión (`COPILOTO_CONSULTAS_POR_SESION`).
+- Fichas evaluadas con cualquier proveedor (`COPILOTO_FICHAS_MODELO_LOCAL`): el LLM remoto solo extrae los conceptos
+  y redacta la síntesis.
+- Búsqueda densa exacta con NumPy (`COPILOTO_BUSQUEDA_DENSA=numpy`) y embeddings en media precisión cargados ya en
+  float16 (`COPILOTO_EMBEDDING_MEDIA_PRECISION`): la aplicación cabe en 2.7 GB (pico medido de 2,189 MB,
+  `app/medir_memoria.py`).
+- `app/medir_neuronas.py`: cuota de Workers AI por análisis en vivo (entre 24.8 y 36.9 neuronas con los 20
+  ejemplos; unos 270 análisis diarios).
+- Experimentos `version-web` (búsqueda y precisión) y `version-web-llm` (Gemma 4 frente a llama3.1:8b), con sus
+  resultados en desarrollo y la robustez con Gemma 4.
+
+### Cambiado
+- Fichas precalculadas de esta rama regeneradas con `fichas-batch` (`llama3.1:8b` y, como respaldo, `qwen2.5:7b`):
+  2,493 de las 2,495 sentencias penales tienen ficha vigente (antes 2,414); las 2 restantes se elaboran durante la
+  consulta.
+
+### Corregido
+- El streaming de las APIs compatibles con OpenAI se lee siempre en UTF-8: sin `charset`, `requests` suponía
+  ISO-8859-1 y los acentos llegaban alterados.
+- Errores de la API sin su URL (en Workers AI contiene el identificador de la cuenta) y mensaje propio para la cuota
+  diaria agotada.
+
 ## [11.2.1] - 2026-12-20
 
 ### Añadido
