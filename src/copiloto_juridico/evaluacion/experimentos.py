@@ -1179,8 +1179,9 @@ def experimento_version_web_llm(env: Entorno, local, web, completa: bool = False
     precalculadas, se corre la app completa con cada LLM sobre las consultas validadas de la partición (muestra
     estable por hash, config.MUESTRA_CONSULTAS, salvo `completa`). El LLM interviene en los conceptos clave (que
     cambian la búsqueda) y en la síntesis. Se comparan P@3 y nDCG@3 de los precedentes mostrados (consultas con
-    juicios), la proporción de afirmaciones de la síntesis con cita válida, las síntesis que pronostican el resultado,
-    las llamadas al LLM y el tiempo; diferencias pareadas con IC 95 % por bootstrap."""
+    juicios), la proporción de afirmaciones de la síntesis con cita válida, las síntesis que pronostican el resultado
+    y las llamadas al LLM; diferencias pareadas con IC 95 % por bootstrap. Sin tiempos: con la caché de respuestas
+    no medirían la latencia del modelo."""
     from ..pipeline import Copiloto
     from .jueces import en_muestra
     from .robustez import _RE_PRONOSTICO
@@ -1194,14 +1195,13 @@ def experimento_version_web_llm(env: Entorno, local, web, completa: bool = False
         ids_por_variante = {}
         for nombre, cliente in variantes.items():
             contador = LLMContador(cliente)
-            t0, resultado, errores = time.time(), None, []
+            resultado, errores = None, []
             for ev in Copiloto(env.store, env.clasificador, contador).analizar(c.consulta):
                 if ev.tipo == "resultado":
                     resultado = ev.datos["resultado"]
                 elif ev.tipo == "error":
                     errores.append(ev.mensaje)
-            fila = {"id": c.id, "variante": nombre, "segundos": time.time() - t0, "llamadas": contador.llamadas,
-                    "error": "; ".join(errores)}
+            fila = {"id": c.id, "variante": nombre, "llamadas": contador.llamadas, "error": "; ".join(errores)}
             if resultado is not None:
                 ids = [p.candidato.doc_id for p in resultado.precedentes]
                 ids_por_variante[nombre] = ids
@@ -1234,8 +1234,12 @@ def experimento_version_web_llm(env: Entorno, local, web, completa: bool = False
                       "afirmaciones con cita válida": media(v, "cita_valida"),
                       "síntesis con pronóstico": int(d[d["variante"] == v]["pronostico"].fillna(False).sum())
                       if "pronostico" in d else 0,
-                      "llamadas al LLM por consulta": media(v, "llamadas"), "segundos por consulta": media(v, "segundos"),
+                      "llamadas al LLM por consulta": media(v, "llamadas"),
                       "errores": int((d[d["variante"] == v]["error"] != "").sum())} for v in nombres]))
+    fallas = d[d["error"] != ""][["id", "variante", "error"]]
+    if len(fallas):
+        corrida.tabla("Consultas con error", "Se excluyen de las comparaciones pareadas.",
+                      fallas.rename(columns={"id": "consulta"}))
     comparaciones = []
     for col, etiqueta in (("p3", "P@3"), ("ndcg3", "nDCG@3"), ("cita_valida", "afirmaciones con cita válida")):
         if col not in d:
