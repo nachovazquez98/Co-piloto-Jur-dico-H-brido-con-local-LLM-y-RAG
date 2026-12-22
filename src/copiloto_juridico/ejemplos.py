@@ -122,84 +122,88 @@ EJEMPLOS_PENALES: list[Ejemplo] = [
 
 EJEMPLOS_VICTIMA: list[Ejemplo] = [
     Ejemplo("Penal", "Robo calificado",
-            "Mi cliente fue asaltado en una parada de camión: un hombre lo amenazó con un cuchillo y le quitó el "
-            "celular. Lo reconoció en unas fotografías y el agresor fue vinculado a proceso, pero su defensa apeló el "
-            "auto de vinculación. Quiero saber cómo ha resuelto la Sala apelaciones parecidas y qué valor le da al "
-            "reconocimiento.",
+            "Mi cliente fue asaltado en una parada de autobús: un hombre lo amenazó con un cuchillo y lo despojó de su "
+            "teléfono celular. Lo reconoció en unas fotografías y el imputado fue vinculado a proceso; su defensa "
+            "apeló el auto de vinculación. Interesa conocer cómo ha resuelto la Sala apelaciones semejantes y qué "
+            "valor otorga al reconocimiento.",
             "Vinculación a proceso", "penal/robo-calificado"),
     Ejemplo("Penal", "Robo equiparado",
-            "A mi cliente le robaron la camioneta y la policía encontró varias de sus autopartes en un taller. "
-            "Condenaron al dueño del taller, pero apeló diciendo que las compró sin saber que eran robadas. Quiero "
-            "saber cómo ha resuelto la Sala estos casos y qué pasa con la reparación del daño.",
+            "A mi cliente le robaron su camioneta y la policía localizó varias de sus autopartes en un taller. El "
+            "propietario del taller fue condenado y apeló con el argumento de que las adquirió sin conocer su "
+            "procedencia ilícita. Interesa conocer cómo ha resuelto la Sala estos asuntos y qué criterio sigue "
+            "respecto de la reparación del daño.",
             "Sentencia de juicio oral", "penal/robo-equiparado"),
     Ejemplo("Penal", "Homicidio calificado",
-            "Represento a la familia de un hombre asesinado. Al responsable le impusieron prisión preventiva por "
-            "homicidio calificado y su defensa apeló la medida para que siga el proceso en libertad. Quiero saber "
-            "cómo ha resuelto la Sala las apelaciones sobre prisión preventiva en homicidios.",
+            "Represento a la familia de un hombre privado de la vida. Al imputado se le impuso prisión preventiva por "
+            "homicidio calificado y su defensa apeló la medida para que el proceso continúe en libertad. Interesa "
+            "conocer cómo ha resuelto la Sala las apelaciones sobre prisión preventiva en homicidios.",
             "Prisión preventiva", "penal/homicidio-calificado"),
     Ejemplo("Penal", "Homicidio calificado en grado de tentativa",
-            "Un vecino le disparó a mi cliente durante una discusión y lo hirió en una pierna. El Ministerio Público "
-            "lo acusa de tentativa de homicidio calificado, pero su defensa pide que se reclasifique como lesiones. "
-            "Quiero saber cómo ha resuelto la Sala la reclasificación en apelación.",
+            "Un vecino disparó contra mi cliente durante una discusión y lo hirió en una pierna. El Ministerio "
+            "Público lo acusa de tentativa de homicidio calificado y su defensa solicita la reclasificación a "
+            "lesiones. Interesa conocer cómo ha resuelto la Sala la reclasificación en apelación.",
             "Sentencia de juicio oral", "penal/homicidio-calificado-en-grado-de-tentativa"),
     Ejemplo("Penal", "Violencia familiar",
-            "Mi clienta denunció a su expareja por violencia familiar y lo condenaron con su declaración y un "
-            "dictamen psicológico. Él apeló diciendo que las pruebas no son suficientes. Quiero saber cómo valora "
-            "la Sala estas pruebas y si suele confirmar las condenas.",
+            "Mi clienta denunció a su expareja por violencia familiar, quien fue condenado con base en la declaración "
+            "de ella y un dictamen psicológico. El sentenciado apeló por estimar insuficientes las pruebas. Interesa "
+            "conocer cómo valora la Sala estas pruebas y si suele confirmar las condenas.",
             "Sentencia de juicio oral", "penal/violencia-familiar"),
     Ejemplo("Penal", "Abuso sexual infantil",
-            "Represento a la madre de una niña de 9 años que sufrió tocamientos de un familiar. Hubo sentencia "
-            "condenatoria, pero la defensa apeló alegando contradicciones entre la entrevista inicial de la niña y "
-            "su declaración en juicio. Quiero saber cómo valora la Sala el testimonio de menores en apelación.",
+            "Represento a la madre de una niña de 9 años que sufrió tocamientos por parte de un familiar. Se dictó "
+            "sentencia condenatoria y la defensa apeló alegando contradicciones entre la entrevista inicial de la "
+            "niña y su declaración en juicio. Interesa conocer cómo valora la Sala el testimonio de menores en "
+            "apelación.",
             "Sentencia de juicio oral", "penal/abuso-sexual-infantil"),
     Ejemplo("Penal", "Violación",
-            "Mi clienta denunció a su expareja por violación y lo vincularon a proceso. Su defensa apeló porque "
-            "tenían una relación previa y el examen médico no fue concluyente. Quiero saber qué criterios ha "
-            "seguido la Sala en estos casos.",
+            "Mi clienta denunció a su expareja por violación y este fue vinculado a proceso. Su defensa apeló con el "
+            "argumento de que existía una relación previa y de que el examen médico no fue concluyente. Interesa "
+            "conocer los criterios que ha seguido la Sala en estos asuntos.",
             "Vinculación a proceso", "penal/violacion"),
     Ejemplo("Penal", "Fraude",
-            "Mi cliente pagó completo un terreno y el vendedor nunca se lo entregó. El juez no vinculó a proceso al "
-            "vendedor porque consideró que es un asunto civil, y el Ministerio Público apeló. Quiero saber cómo ha "
-            "resuelto la Sala si estos casos son fraude o incumplimiento de contrato.",
+            "Mi cliente pagó la totalidad del precio de un terreno y el vendedor nunca se lo entregó. El juez no "
+            "vinculó a proceso al vendedor por considerar que se trata de un asunto civil, y el Ministerio Público "
+            "apeló. Interesa conocer cómo ha resuelto la Sala si estos casos constituyen fraude o incumplimiento de "
+            "contrato.",
             "No vinculación (apela el MP)", "penal/fraude"),
     Ejemplo("Penal", "Despojo de inmuebles",
-            "Una persona se metió a vivir en la casa de mi cliente y dice que el dueño anterior se la cedió de "
-            "palabra. La vincularon a proceso por despojo, pero su defensa apeló diciendo que es un conflicto civil. "
-            "Quiero saber cómo ha resuelto la Sala este argumento.",
+            "Una persona ocupó sin derecho la casa de mi cliente y afirma que el propietario anterior se la cedió "
+            "verbalmente. Fue vinculada a proceso por despojo y su defensa apeló con el argumento de que se trata de "
+            "un conflicto civil. Interesa conocer cómo ha resuelto la Sala este argumento.",
             "Vinculación a proceso", "penal/despojo-de-inmuebles"),
     Ejemplo("Penal", "Homicidio culposo (tránsito)",
-            "Represento a los hijos de un peatón que murió atropellado. Condenaron al conductor por homicidio "
-            "culposo, pero apeló la pena y la reparación del daño diciendo que el peatón cruzó fuera de la zona "
-            "peatonal. Quiero saber cómo resuelve la Sala la reparación del daño en estos casos.",
+            "Represento a los hijos de un peatón que murió atropellado. El conductor fue condenado por homicidio "
+            "culposo y apeló la pena y la reparación del daño, con el argumento de que el peatón cruzó fuera de la "
+            "zona peatonal. Interesa conocer cómo resuelve la Sala la reparación del daño en estos casos.",
             "Sentencia de juicio oral", "penal/homicidio-a-titulo-de-culpa"),
     Ejemplo("Penal", "Amenazas",
-            "Un vecino amenazó varias veces a mi cliente con matarlo, en persona y por mensajes. Ya presentamos la "
-            "denuncia por amenazas y quiero saber cómo ha resuelto la Sala estos casos y qué pruebas toma en cuenta.",
+            "Un vecino amenazó de muerte a mi cliente en varias ocasiones, en persona y por mensajes. Ya se presentó "
+            "la denuncia por amenazas. Interesa conocer cómo ha resuelto la Sala estos asuntos y qué pruebas "
+            "considera.",
             "Sentencia de juicio oral", "penal/amenazas"),
     Ejemplo("Penal", "Abandono de familiares",
-            "La expareja de mi clienta dejó de pagar la pensión de sus hijos durante un año. Lo condenaron por "
-            "abandono de familiares y apeló diciendo que perdió su empleo. Quiero saber cómo ha resuelto la Sala "
-            "estos casos y qué pasa con el pago de lo que debe.",
+            "La expareja de mi clienta dejó de cubrir la pensión alimenticia de sus hijos durante un año. Fue "
+            "condenado por abandono de familiares y apeló con el argumento de que perdió su empleo. Interesa conocer "
+            "cómo ha resuelto la Sala estos asuntos y qué criterio sigue sobre el pago de lo adeudado.",
             "Sentencia de juicio oral", "penal/abandono-de-familiares"),
     Ejemplo("Penal", "Secuestro agravado",
-            "Mi cliente fue secuestrado y lo tuvieron varios días en una casa de seguridad. Condenaron a uno de los "
-            "que lo cuidaban, pero apeló diciendo que el reconocimiento fue inducido. Quiero saber cómo ha resuelto "
-            "la Sala las apelaciones en casos de secuestro.",
+            "Mi cliente fue secuestrado y permaneció varios días en una casa de seguridad. Uno de sus custodios fue "
+            "condenado y apeló con el argumento de que el reconocimiento fue inducido. Interesa conocer cómo ha "
+            "resuelto la Sala las apelaciones en casos de secuestro.",
             "Sentencia de juicio oral", "penal/secuestro-agravado"),
     Ejemplo("Penal", "Lesiones calificadas",
-            "Un vecino golpeó a mi cliente con un tubo durante una discusión y le dejó lesiones graves. Lo acusan de "
-            "lesiones calificadas, pero él dice que actuó en legítima defensa. Quiero saber cómo ha resuelto la Sala "
-            "la legítima defensa en apelación.",
+            "Un vecino lesionó gravemente a mi cliente con un tubo durante una discusión. El Ministerio Público acusa "
+            "al vecino de lesiones calificadas y su defensa sostiene que actuó en legítima defensa. Interesa conocer "
+            "cómo ha resuelto la Sala la legítima defensa en apelación.",
             "Sentencia de juicio oral", "penal/lesiones-calificadas"),
     Ejemplo("Penal", "Justicia para adolescentes",
-            "Un adolescente de 16 años asaltó con violencia a mi cliente y le impusieron una medida de "
-            "internamiento. Su defensa apeló porque la considera desproporcionada. Quiero saber cómo se resuelven "
-            "estas apelaciones conforme a la Ley Nacional del Sistema Integral de Justicia Penal para Adolescentes.",
+            "Un adolescente de 16 años asaltó con violencia a mi cliente y se le impuso una medida de internamiento. "
+            "Su defensa apeló por considerarla desproporcionada. Interesa conocer cómo se resuelven estas "
+            "apelaciones conforme a la Ley Nacional del Sistema Integral de Justicia Penal para Adolescentes.",
             "Medida de internamiento", None),
     Ejemplo("Penal", "Ejecución de sentencia",
-            "La persona que robó en el negocio de mi cliente ya cumplió más de la mitad de su pena y pidió la "
-            "libertad condicionada; el juez de ejecución se la negó y apeló. Quiero saber qué requisitos de la Ley "
-            "Nacional de Ejecución Penal revisa la Sala en estos casos.",
+            "La persona que robó en el negocio de mi cliente ha cumplido más de la mitad de su pena y solicitó la "
+            "libertad condicionada; el juez de ejecución la negó y el sentenciado apeló. Interesa conocer qué "
+            "requisitos de la Ley Nacional de Ejecución Penal revisa la Sala en estos casos.",
             "Libertad condicionada", None),
 ]
 
@@ -208,23 +212,23 @@ EJEMPLOS_VICTIMA: list[Ejemplo] = [
 EJEMPLOS_TRIBUNAL: list[Ejemplo] = [
     Ejemplo("Penal", "Robo calificado",
             "Toca en estudio: la defensa apela el auto de vinculación a proceso por robo calificado; el único dato "
-            "de prueba es un reconocimiento por fotografía hecho sin defensor. Busco cómo han calificado las Salas "
-            "agravios semejantes, para resolver con un criterio congruente.",
+            "de prueba es un reconocimiento por fotografía hecho sin defensor. Se buscan los criterios con que las "
+            "Salas han calificado agravios semejantes, a fin de resolver con congruencia.",
             "Vinculación a proceso", "penal/robo-calificado", "tribunal"),
     Ejemplo("Penal", "Homicidio calificado",
             "Toca en estudio: la defensa apela la prisión preventiva impuesta por homicidio calificado; alega arraigo "
-            "y que no se justificó el riesgo de fuga. Busco resoluciones previas de las Salas sobre esta medida "
-            "cautelar.",
+            "y que no se justificó el riesgo de fuga. Se buscan resoluciones previas de las Salas sobre esta "
+            "medida cautelar.",
             "Prisión preventiva", "penal/homicidio-calificado", "tribunal"),
     Ejemplo("Penal", "Abuso sexual infantil",
             "Toca en estudio: la defensa apela la sentencia condenatoria por abuso sexual infantil y alega "
-            "contradicciones en el testimonio de la menor. Busco cómo han valorado las Salas el testimonio de "
-            "menores en apelación.",
+            "contradicciones en el testimonio de la menor. Interesa conocer cómo han valorado las Salas el testimonio "
+            "de menores en apelación.",
             "Sentencia de juicio oral", "penal/abuso-sexual-infantil", "tribunal"),
     Ejemplo("Penal", "Fraude",
             "Toca en estudio: el Ministerio Público apela el auto de no vinculación a proceso por fraude en la venta "
-            "de un terreno; el juez consideró que es un incumplimiento civil. Busco cómo han resuelto las Salas esa "
-            "distinción.",
+            "de un terreno; el juez consideró que es un incumplimiento civil. Interesa conocer cómo han resuelto las "
+            "Salas esa distinción.",
             "No vinculación (apela el MP)", "penal/fraude", "tribunal"),
 ]
 

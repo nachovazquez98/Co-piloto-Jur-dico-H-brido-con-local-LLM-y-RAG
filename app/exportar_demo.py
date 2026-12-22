@@ -1,31 +1,39 @@
-"""Copia a data/demo/ los resultados de los ejemplos que la app completa dejó en su caché local.
+"""Analiza los ejemplos de la app con la configuración de la versión web y los copia a data/demo/ (consume cuota).
 
-En la rama main, `python -m copiloto_juridico.cli demo --ejemplos` analiza los ejemplos de los dos perfiles y los
-guarda en data/cache/resultados/. Este script toma, de cada ejemplo, el resultado más reciente hecho con el modelo de
-la app y sin delito elegido, y lo copia a data/demo/ con un índice (ejemplos.json). Uso, desde la raíz:
+La configuración es la de app/arranque.py: conceptos y síntesis con Gemma 4 en Cloudflare Workers AI, búsqueda
+semántica exacta y fichas precalculadas. Cada ejemplo se analiza con `demo --ejemplos` (caché de resultados, ~650
+neuronas los 20) y de cada uno se copia a data/demo/ el resultado más reciente hecho con ese modelo y sin delito
+elegido, con un índice (ejemplos.json); la app los muestra sin llamar al modelo. Con las credenciales de Workers AI en
+el entorno (COPILOTO_LLM_BASE_URL y COPILOTO_LLM_API_KEY), desde la raíz:
 
     python app/exportar_demo.py
 """
 
 from __future__ import annotations
 
+import argparse
+import importlib
 import json
+import os
 import pickle
 import shutil
 import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "src"))
-
+sys.path.insert(0, str(RAIZ / "app"))
+os.environ.setdefault("COPILOTO_CACHE_RESULTADOS", "true")  # antes de arranque, que la apaga en la versión web
+importlib.import_module("arranque")
 from copiloto_juridico import config  # noqa: E402
 from copiloto_juridico.cache_resultados import CACHE_DIR, normalizar  # noqa: E402
+from copiloto_juridico.cli import cmd_demo  # noqa: E402
 from copiloto_juridico.ejemplos import EJEMPLOS  # noqa: E402
 
 DESTINO = RAIZ / "data" / "demo"
 
 
 def main() -> None:
+    cmd_demo(argparse.Namespace(ejemplos=True, max=None, rehacer=False))
     modelo = config.LLMSettings().model
     recientes: dict[str, tuple[dict, Path]] = {}
     for p in CACHE_DIR.glob("*.pkl"):
@@ -58,7 +66,7 @@ def main() -> None:
     (DESTINO / "ejemplos.json").write_text(json.dumps(filas, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(filas)} de {len(EJEMPLOS)} ejemplos copiados a {DESTINO}")
     if faltan:
-        sys.exit("Sin resultado guardado (correr `demo --ejemplos` en la rama main): " + "; ".join(faltan))
+        sys.exit("Ejemplos sin resultado: " + "; ".join(faltan))
 
 
 if __name__ == "__main__":
