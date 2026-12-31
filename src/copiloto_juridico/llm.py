@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+from contextlib import contextmanager
 from typing import Iterator
 from urllib.parse import urlsplit
 
@@ -208,6 +209,53 @@ PROVIDERS: dict[str, tuple[str, type[LLMClient]]] = {
     "ollama": ("Ollama (local)", OllamaClient),
     "openai": ("API compatible con OpenAI (remota o local)", OpenAICompatibleClient),
 }
+
+class _ConUso:
+    """Envuelve la respuesta de `requests` para leer el `usage` del streaming (tokens y, en Workers AI, neuronas)
+    sin alterar lo que recibe el cliente."""
+
+    def __init__(self, r, usos: list):
+        object.__setattr__(self, "r", r)
+        object.__setattr__(self, "usos", usos)
+
+    def __getattr__(self, n):
+        return getattr(self.r, n)
+
+    def __setattr__(self, n, v):  # p. ej. r.encoding = "utf-8" del cliente: a la respuesta real
+        setattr(self.r, n, v)
+
+    def __enter__(self):
+        self.r.__enter__()
+        return self
+
+    def __exit__(self, *a):
+        return self.r.__exit__(*a)
+
+    def iter_lines(self, decode_unicode=True):
+        uso = None
+        try:
+            for linea in self.r.iter_lines(decode_unicode=decode_unicode):
+                if linea and linea.startswith("data:") and '"usage"' in linea:
+                    try:
+                        uso = json.loads(linea[5:]).get("usage") or uso
+                    except ValueError:
+                        pass
+                yield linea
+        finally:  # el cliente deja de leer en [DONE]
+            self.usos.append(uso)
+
+
+@contextmanager
+def uso_registrado() -> Iterator[list[dict | None]]:
+    """Dentro del bloque, cada llamada del cliente compatible con OpenAI agrega su `usage` (o None) a la lista."""
+    usos: list[dict | None] = []
+    post = requests.post
+    requests.post = lambda *a, **k: _ConUso(post(*a, **k), usos)
+    try:
+        yield usos
+    finally:
+        requests.post = post
+
 
 def digest_modelo(settings: LLMSettings) -> str | None:
     """Digest del modelo servido por Ollama (`/api/tags`): identifica los pesos exactos, no solo el nombre.

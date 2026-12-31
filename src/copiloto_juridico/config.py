@@ -222,6 +222,20 @@ CACHE_RESULTADOS = _env("COPILOTO_CACHE_RESULTADOS", True)
 # diaria del proveedor es compartida por todos los visitantes. Los ejemplos ya analizados no cuentan.
 MODO_PUBLICO = _env("COPILOTO_MODO_PUBLICO", False)
 CONSULTAS_POR_SESION = _env("COPILOTO_CONSULTAS_POR_SESION", 5)
+# Preguntas sobre los precedentes mostrados (preguntas.py). Apagadas por omisión: en el piloto con llama3.1:8b el
+# modelo local respondió «No consta» a las 3 preguntas, también a las 2 cuya respuesta estaba en los pasajes que
+# recibió; con Gemma 4 respondió citando la sentencia. Solo el modo público las activa (app/arranque.py), y solo si
+# la evaluación `preguntas` (desarrollo) cumple todos los criterios siguientes, fijados antes de correrla.
+PREGUNTAS = _env("COPILOTO_PREGUNTAS", False)
+PREGUNTAS_POR_SESION = _env("COPILOTO_PREGUNTAS_POR_SESION", 5)  # en vivo; las guardadas no cuentan
+PREGUNTAS_PASAJES_POR_PRECEDENTE = 2  # fragmentos de 1,500 caracteres de cada sentencia mostrada
+CRITERIOS_PREGUNTAS = {
+    "respuestas con todas sus citas localizadas": 0.90,       # entre las que no responden «No consta»
+    "responde cuando la respuesta está en las sentencias": 0.80,
+    "acierta el sentido del fallo leído por reglas": 0.80,
+    "se abstiene cuando la pregunta es ajena a los precedentes": 0.80,
+}
+# Y la mediana de neuronas por pregunta no mayor que la de un análisis (`app/medir_neuronas.py`).
 # Aviso "parece de otra materia": el corpus es penal. Se avisa si la consulta no menciona ningún delito ni término del
 # proceso penal (lista en pipeline._RE_PENAL); sin él, las consultas civil, familiar y fuera de tema recibían
 # precedentes penales sin aviso (`robustez`, 20261113-115133_fb1f3fe). tests/test_robustez.py comprueba que avisa en

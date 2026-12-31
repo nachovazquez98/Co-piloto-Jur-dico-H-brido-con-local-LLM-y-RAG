@@ -19,6 +19,7 @@ Con LLM:
     perfil-tribunal --particion P    Las consultas planteadas como toca en estudio frente a la redacción del abogado
     sintesis-citas --particion P     Citas de la síntesis frente a la línea base v11, mismos precedentes
     precedentes --particion P        Los precedentes que ve el usuario: orden por facetas, QC_1 y regla de familia
+    preguntas --particion P --ternas N  Preguntas sobre los precedentes con el LLM del modo público (consume cuota)
 Análisis (sin LLM):
     errores --corrida ID [ID ...]    Un caso por fallo, con su tipo (evaluacion/errores/) y casos para la presentación
 Referencia automática, sin anotadores humanos:
@@ -465,6 +466,22 @@ def cmd_version_web_llm(args) -> None:
     _guardar(experimento_version_web_llm(env, *clientes, completa=args.completa, log=_log))
 
 
+def cmd_preguntas(args) -> None:
+    """Con el LLM del modo público (COPILOTO_LLM_*): las preguntas solo se ofrecen en ese modo."""
+    from ..llm import get_client
+    from .preguntas import experimento_preguntas
+
+    settings = config.LLMSettings()
+    if settings.provider == "ollama":
+        sys.exit("❌ Configure el LLM del modo público (COPILOTO_LLM_PROVIDER=openai, URL, API key y modelo).")
+    cliente = get_client(settings)
+    ok, msg = cliente.health()
+    if not ok:
+        sys.exit(f"❌ {msg}")
+    env = _entorno(args, "preguntas", args.particion, ternas=args.ternas)
+    _guardar(experimento_preguntas(env, cliente, args.ternas, args.particion, log=_log))
+
+
 def cmd_perfil_tribunal(args) -> None:
     from .experimentos import experimento_perfil_tribunal
 
@@ -623,6 +640,13 @@ def main(argv=None) -> None:
     s.add_argument("--completa", action="store_true", help="Todas las consultas en lugar de la muestra estable")
     s.add_argument("--forzar", metavar="MOTIVO", help="Repite una corrida de prueba ya hecha (queda en el reporte)")
     s.set_defaults(func=cmd_version_web_llm)
+
+    s = sub.add_parser("preguntas", help="Preguntas sobre los precedentes con el LLM del modo público (consume cuota)")
+    s.add_argument("--particion", choices=["desarrollo", "prueba"], default="desarrollo")
+    s.add_argument("--consultas", default=str(config.CONSULTAS_PATH))
+    s.add_argument("--ternas", type=int, default=30, help="Ternas de sentencias de la muestra estable por hash")
+    s.add_argument("--forzar", metavar="MOTIVO", help="Repite una corrida de prueba ya hecha (queda en el reporte)")
+    s.set_defaults(func=cmd_preguntas)
 
     s = sub.add_parser("perfil-tribunal", help="Consultas como toca en estudio frente a la redacción del abogado (LLM)")
     s.add_argument("--particion", choices=["desarrollo", "prueba", "todas"], default="desarrollo")
