@@ -229,6 +229,9 @@ CONSULTAS_POR_SESION = _env("COPILOTO_CONSULTAS_POR_SESION", 5)
 PREGUNTAS = _env("COPILOTO_PREGUNTAS", False)
 PREGUNTAS_POR_SESION = _env("COPILOTO_PREGUNTAS_POR_SESION", 5)  # en vivo; las guardadas no cuentan
 PREGUNTAS_PASAJES_POR_PRECEDENTE = 2  # fragmentos de 1,500 caracteres de cada sentencia mostrada
+# Además, el último fragmento (los puntos resolutivos): sin él, en `20261230-225741_18602e6_preguntas` el modelo
+# respondió «No consta» en 12 de 30 preguntas sobre el sentido del fallo y acertó 8 de 30.
+PREGUNTAS_RESOLUTIVOS = _env("COPILOTO_PREGUNTAS_RESOLUTIVOS", True)
 CRITERIOS_PREGUNTAS = {
     "respuestas con todas sus citas localizadas": 0.90,       # entre las que no responden «No consta»
     "responde cuando la respuesta está en las sentencias": 0.80,

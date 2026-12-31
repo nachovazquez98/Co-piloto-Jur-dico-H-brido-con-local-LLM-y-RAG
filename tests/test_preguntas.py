@@ -50,3 +50,9 @@ def test_respuesta_guardada_se_recupera(tmp_path):
     preguntas.guardar("k", r, tmp_path)
     assert preguntas.buscar_guardada("k", (tmp_path / "no-existe", tmp_path)) == r
     assert preguntas.buscar_guardada("otra", (tmp_path,)) is None
+
+
+def test_cita_con_puntos_suspensivos_exige_cada_tramo():
+    inicio = "* Desestimó el agravio [P1] «esta Sala estima INFUNDADO el agravio … el reconocimiento se practicó "
+    ok, malo = inicio + "con la presencia»", inicio + "sin defensor»"
+    assert verificar(ok, TEXTOS)[2] == 1 and verificar(malo, TEXTOS)[2] == 0

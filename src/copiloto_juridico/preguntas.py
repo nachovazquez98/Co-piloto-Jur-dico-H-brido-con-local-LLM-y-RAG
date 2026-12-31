@@ -91,7 +91,8 @@ def es_no_consta(texto: str) -> bool:
 
 def pasajes(store, precedentes: list[tuple[int, str]], pregunta: str,
             por_precedente: int | None = None) -> list[dict]:
-    """Los fragmentos del índice de cada precedente más parecidos a la pregunta, en el orden del texto."""
+    """Los fragmentos del índice de cada precedente más parecidos a la pregunta y, con
+    config.PREGUNTAS_RESOLUTIVOS, el último (los puntos resolutivos), en el orden del texto."""
     from .embeddings import chunks_de, embed_query
 
     k = por_precedente or config.PREGUNTAS_PASAJES_POR_PRECEDENTE
@@ -106,10 +107,21 @@ def pasajes(store, precedentes: list[tuple[int, str]], pregunta: str,
                                store.manifest.get("max_chunks_penal", store.manifest.get("max_chunks_per_doc", 12)),
                                store.manifest.get("max_chunks_per_doc", 12))
         sims = store.emb[filas].astype(np.float32) @ q
-        elegidos = sorted(int(i) for i in np.argsort(-sims)[:k] if i < len(fragmentos))
+        elegidos = {int(i) for i in np.argsort(-sims)[:k] if i < len(fragmentos)}
+        if config.PREGUNTAS_RESOLUTIVOS:
+            elegidos.add(len(fragmentos) - 1)
+        elegidos = sorted(elegidos)
         salida.append({"numero": numero, "documento": doc_id,
                        "texto": "\n[...]\n".join(fragmentos[i] for i in elegidos)})
     return salida
+
+
+def _localizada(cita: str, plano: str) -> bool:
+    """La cita aparece literalmente; si trae puntos suspensivos, cada tramo de 5 o más palabras debe aparecer."""
+    tramos = [_plano(t) for t in re.split(r"\.\.\.|…|\[\.\.\.\]", cita)]
+    tramos = [t for t in tramos if t]
+    return bool(tramos) and all(t in plano for t in tramos if len(t.split()) >= _PALABRAS_MINIMAS) \
+        and any(len(t.split()) >= _PALABRAS_MINIMAS for t in tramos)
 
 
 def verificar(respuesta: str, textos: dict[int, str]) -> tuple[str, int, int]:
@@ -131,7 +143,7 @@ def verificar(respuesta: str, textos: dict[int, str]) -> tuple[str, int, int]:
             problema = "cita un precedente que no se muestra"
         elif not citas:
             problema = "sin pasaje textual"
-        elif not all(any(_plano(c) in planos[n] for n in numeros) for c in citas):
+        elif not all(any(_localizada(c, planos[n]) for n in numeros) for c in citas):
             problema = "el pasaje citado no se localizó en la sentencia"
         else:
             verificadas += 1
