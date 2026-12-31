@@ -1,41 +1,24 @@
-"""Preguntas sobre los precedentes mostrados (config.PREGUNTAS; activas solo en modo público).
+"""Preguntas sobre los precedentes mostrados: experimento que NO se incorporó a la app (config.CRITERIOS_PREGUNTAS).
 
-El usuario pregunta sobre el texto completo de las sentencias que la app le mostró. De cada una se toman los
-fragmentos del índice más parecidos a la pregunta (`PREGUNTAS_PASAJES_POR_PRECEDENTE`) y el modelo responde solo con
+Se respondía sobre el texto completo de las sentencias mostradas. De cada una se toman los fragmentos del índice más
+parecidos a la pregunta (`PREGUNTAS_PASAJES_POR_PRECEDENTE`) y los puntos resolutivos, y el modelo responde solo con
 ellos: cada afirmación cita su precedente ([P1]) y un pasaje textual entre comillas latinas. El código comprueba que
 cada pasaje citado aparezca literalmente en la sentencia citada; si no, la afirmación se marca «verificar». Si los
-pasajes no responden la pregunta, el modelo debe contestar NO_CONSTA.
-
-Las respuestas se guardan para no volver a gastar cuota. La clave junta la pregunta normalizada, las sentencias (y la
-huella de su texto), el modelo con sus parámetros, el prompt y el código de este módulo: si cualquiera cambia, la
-respuesta se vuelve a generar. Se leen de `data/demo/respuestas/` (las de los ejemplos, en el repositorio) y de
-`data/cache/respuestas/`; en esta última solo se escriben las de las preguntas sugeridas, que no traen datos del
-usuario. Las preguntas redactadas por el usuario se conservan solo durante su sesión.
+pasajes no responden la pregunta, el modelo debe contestar NO_CONSTA. La evaluación (`evaluacion preguntas`) mostró
+que con Gemma 4 la mitad de las respuestas traía una cita que no está en la sentencia.
 """
 
 from __future__ import annotations
 
-import hashlib
-import inspect
-import json
 import re
-import sys
 import unicodedata
-from dataclasses import asdict, dataclass, field
-from pathlib import Path
+from dataclasses import dataclass, field
 
 import numpy as np
 
 from . import config
 
 NO_CONSTA = "No consta en los precedentes mostrados."
-SUGERIDAS = (
-    "¿Qué razones expuso la Sala para calificar los agravios?",
-    "¿Qué valor otorgó la Sala a las pruebas en que sustentó su decisión?",
-    "¿Qué preceptos legales y criterios jurisprudenciales invocó la Sala?",
-)
-DIR_EJEMPLOS = config.DATA_DIR / "demo" / "respuestas"
-DIR_CACHE = config.DATA_DIR / "cache" / "respuestas"
 
 PROMPT = """Eres un abogado penalista. Responde la PREGUNTA con base ÚNICA Y EXCLUSIVAMENTE en los PASAJES transcritos
 abajo, tomados de las sentencias de los precedentes que se muestran al usuario.
@@ -73,10 +56,6 @@ class Respuesta:
 
     def markdown(self) -> str:
         return f"**{self.pregunta}**\n\n{self.texto}\n"
-
-
-def normalizar_pregunta(pregunta: str) -> str:
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", pregunta)).strip().lower()
 
 
 def _plano(texto: str) -> str:
@@ -153,41 +132,6 @@ def verificar(respuesta: str, textos: dict[int, str]) -> tuple[str, int, int]:
     return "\n".join(lineas), afirmaciones, verificadas
 
 
-def _huella_modulo() -> str:
-    return hashlib.sha256(inspect.getsource(sys.modules[__name__]).encode()).hexdigest()[:16]
-
-
-def clave(pregunta: str, precedentes: list[tuple[int, str]], textos: dict[int, str],
-          settings: config.LLMSettings) -> str:
-    partes = {"pregunta": normalizar_pregunta(pregunta),
-              "precedentes": [[n, d, hashlib.sha256(textos[n].encode()).hexdigest()[:16]] for n, d in precedentes],
-              "llm": [settings.provider, settings.model, settings.temperature, settings.max_tokens, settings.seed,
-                      settings.extra_json],
-              "pasajes": config.PREGUNTAS_PASAJES_POR_PRECEDENTE, "codigo": _huella_modulo()}
-    return hashlib.sha256(json.dumps(partes, sort_keys=True).encode()).hexdigest()[:24]
-
-
-def buscar_guardada(k: str, directorios: tuple[Path, ...] = (DIR_EJEMPLOS, DIR_CACHE)) -> Respuesta | None:
-    for d in directorios:
-        try:
-            return Respuesta(**json.loads((d / f"{k}.json").read_text(encoding="utf-8")))
-        except (OSError, ValueError, TypeError):
-            continue
-    return None
-
-
-def guardar(k: str, r: Respuesta, directorio: Path = DIR_CACHE) -> Path | None:
-    try:
-        directorio.mkdir(parents=True, exist_ok=True)
-        p = directorio / f"{k}.json"
-        tmp = p.with_suffix(".tmp")
-        tmp.write_text(json.dumps(asdict(r), ensure_ascii=False, indent=1), encoding="utf-8")
-        tmp.replace(p)
-        return p
-    except OSError:  # sin permiso de escritura: la respuesta se muestra igual
-        return None
-
-
 def responder(llm, store, precedentes: list[tuple[int, str]], pregunta: str) -> Respuesta:
     """Una llamada al modelo con los pasajes de cada precedente; la respuesta, verificada por reglas."""
     ps = pasajes(store, precedentes, pregunta)
@@ -198,17 +142,3 @@ def responder(llm, store, precedentes: list[tuple[int, str]], pregunta: str) -> 
     textos = {n: store.corpus.loc[d, "texto"] for n, d in precedentes}
     marcado, afirmaciones, verificadas = verificar(salida, textos)
     return Respuesta(pregunta.strip(), marcado, False, afirmaciones, verificadas, llm.settings.model, ps)
-
-
-def responder_guardando(llm, store, precedentes: list[tuple[int, str]], pregunta: str,
-                        persistir: bool) -> tuple[Respuesta, bool]:
-    """(respuesta, guardada): la guardada si existe; si no, la genera y, con `persistir`, la guarda en disco."""
-    textos = {n: store.corpus.loc[d, "texto"] for n, d in precedentes}
-    k = clave(pregunta, precedentes, textos, llm.settings)
-    r = buscar_guardada(k)
-    if r is not None:
-        return r, True
-    r = responder(llm, store, precedentes, pregunta)
-    if persistir:
-        guardar(k, r)
-    return r, False

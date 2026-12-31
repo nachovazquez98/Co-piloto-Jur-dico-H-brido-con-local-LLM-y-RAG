@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Experimentos en desarrollo
+- Preguntas sobre los precedentes mostrados (`preguntas.py`, `evaluacion preguntas`), evaluadas con Gemma 4 en 90
+  preguntas armadas por reglas sobre 30 ternas de sentencias de desarrollo, con criterios fijados antes
+  (`config.CRITERIOS_PREGUNTAS`). **No se incorporan a la app.** Sin los puntos resolutivos
+  (`20261230-225741_18602e6_preguntas`): citas localizadas 19/32, responde 32/60, sentido 8/30. Con ellos
+  (`20261230-230127_f9beba7_preguntas`): 20/40, 40/60 y 18/30 (umbrales 0.90, 0.80 y 0.80); sí cumplen la abstención
+  ante preguntas ajenas (30/30) y el costo (mediana 29.1 neuronas por pregunta, frente a 32.5 por análisis). En el
+  piloto, llama3.1:8b respondió «No consta» aunque la respuesta estaba en los pasajes. Tampoco se agregan
+  estadísticas por delito: la mayoría de las combinaciones tiene muy pocas sentencias (398 de las 546 denominaciones
+  de delito tienen menos de 5).
+- `llm.uso_registrado()` registra el `usage` de cada llamada; `app/medir_neuronas.py` lo usa.
+
 ## [11.3.0] - 2026-12-22
 
 Una sola aplicación con la misma funcionalidad en dos modos de ejecución: privado (predeterminado: Ollama y ChromaDB

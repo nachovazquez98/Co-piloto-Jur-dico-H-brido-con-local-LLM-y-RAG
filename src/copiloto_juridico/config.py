@@ -222,12 +222,11 @@ CACHE_RESULTADOS = _env("COPILOTO_CACHE_RESULTADOS", True)
 # diaria del proveedor es compartida por todos los visitantes. Los ejemplos ya analizados no cuentan.
 MODO_PUBLICO = _env("COPILOTO_MODO_PUBLICO", False)
 CONSULTAS_POR_SESION = _env("COPILOTO_CONSULTAS_POR_SESION", 5)
-# Preguntas sobre los precedentes mostrados (preguntas.py). Apagadas por omisión: en el piloto con llama3.1:8b el
-# modelo local respondió «No consta» a las 3 preguntas, también a las 2 cuya respuesta estaba en los pasajes que
-# recibió; con Gemma 4 respondió citando la sentencia. Solo el modo público las activa (app/arranque.py), y solo si
-# la evaluación `preguntas` (desarrollo) cumple todos los criterios siguientes, fijados antes de correrla.
-PREGUNTAS = _env("COPILOTO_PREGUNTAS", False)
-PREGUNTAS_POR_SESION = _env("COPILOTO_PREGUNTAS_POR_SESION", 5)  # en vivo; las guardadas no cuentan
+# Preguntas sobre los precedentes mostrados (preguntas.py): experimento, NO incorporado a la app. Se exigía cumplir
+# todos los criterios siguientes, fijados antes de correr `evaluacion preguntas` (desarrollo, Gemma 4). No los cumplió:
+# con los resolutivos, citas localizadas 20/40, responde 40/60 y sentido 18/30; solo la abstención (30/30) y el costo
+# (29.1 neuronas por pregunta) (`20261230-230127_f9beba7_preguntas`). En el piloto, llama3.1:8b respondió «No consta»
+# también cuando la respuesta estaba en los pasajes, por lo que no se evaluó en modo privado.
 PREGUNTAS_PASAJES_POR_PRECEDENTE = 2  # fragmentos de 1,500 caracteres de cada sentencia mostrada
 # Además, el último fragmento (los puntos resolutivos): sin él, en `20261230-225741_18602e6_preguntas` el modelo
 # respondió «No consta» en 12 de 30 preguntas sobre el sentido del fallo y acertó 8 de 30.

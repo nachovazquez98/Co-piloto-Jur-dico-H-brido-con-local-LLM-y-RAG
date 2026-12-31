@@ -1,9 +1,6 @@
-"""Preguntas sobre los precedentes: verificación de citas por reglas y respuestas guardadas (sin LLM)."""
+"""Preguntas sobre los precedentes (experimento): verificación de citas por reglas, sin LLM."""
 
-import dataclasses
-
-from copiloto_juridico import config, preguntas
-from copiloto_juridico.preguntas import NO_CONSTA, Respuesta, clave, es_no_consta, verificar
+from copiloto_juridico.preguntas import NO_CONSTA, es_no_consta, verificar
 
 TEXTOS = {1: "Por lo anterior, esta Sala estima INFUNDADO el agravio, pues el reconocimiento se practicó con la "
              "presencia del defensor público.",
@@ -33,23 +30,6 @@ def test_se_marcan_cita_inventada_precedente_ajeno_y_falta_de_pasaje():
 def test_no_consta():
     assert es_no_consta(NO_CONSTA) and es_no_consta("No consta en los precedentes.")
     assert not es_no_consta("La Sala no consideró ese punto [P1] «...»")
-
-
-def test_la_clave_cambia_con_la_pregunta_el_texto_y_el_modelo():
-    s = config.LLMSettings(provider="openai", model="m")
-    base = clave("¿Qué resolvió la Sala?", [(1, "a"), (2, "b")], TEXTOS, s)
-    assert base == clave("  ¿qué resolvió  la Sala? ", [(1, "a"), (2, "b")], TEXTOS, s)
-    assert base != clave("¿Qué valoró la Sala?", [(1, "a"), (2, "b")], TEXTOS, s)
-    assert base != clave("¿Qué resolvió la Sala?", [(1, "a"), (2, "b")], {**TEXTOS, 2: "otro texto"}, s)
-    assert base != clave("¿Qué resolvió la Sala?", [(1, "a"), (2, "b")], TEXTOS, dataclasses.replace(s, model="n"))
-
-
-def test_respuesta_guardada_se_recupera(tmp_path):
-    r = Respuesta("¿Qué resolvió la Sala?", "* Revocó [P2] «...»", False, 1, 0, "m",
-                  [{"numero": 2, "documento": "b", "texto": "..."}])
-    preguntas.guardar("k", r, tmp_path)
-    assert preguntas.buscar_guardada("k", (tmp_path / "no-existe", tmp_path)) == r
-    assert preguntas.buscar_guardada("otra", (tmp_path,)) is None
 
 
 def test_cita_con_puntos_suspensivos_exige_cada_tramo():
